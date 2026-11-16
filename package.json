@@ -1,0 +1,11 @@
+{
+  "name": "latent-dimension-prompt-builder",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Latent Dimension Prompt Builder — an AI latent vector studio for extracting and reusing semantic styles.",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.js"
+  }
+}

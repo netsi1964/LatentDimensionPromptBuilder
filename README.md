@@ -26,50 +26,47 @@ creatively to other content.
 
 ## 🎯 Key Features
 
-- **🧠 Semantic Analysis**: Extract the 20 most important latent dimensions from
-  any text or image
-- **🎨 Style Transfer**: Apply extracted semantic styles to generate new content
-- **📊 JSON Output**: Structured data with dimension categories, explanations,
-  and value spectrums
-- **🖥️ Interactive Interface**: User-friendly web interface with real-time
-  processing
-- **🎭 Creative Applications**: Generate images, text, or other content with
-  transferred semantic properties
-- **🔧 Dimension Adjustment**: Interactive sliders to fine-tune importance
-  ratings (1-100) for each dimension
-- **📋 Multiple Prompt Formats**: Generate prompts in different formats:
-  - **LLM Prompt**: Optimized for Large Language Models
-  - **Text Prompt**: Simple text-based prompts
-  - **Text/JSON Prompt**: Combined text and structured JSON output
-  - **Grid Text/JSON Prompt**: 3x3 grid variations for image generation
-  - **Text Variations**: 11 different text variations based on selected
-    dimensions
-- **🔗 Style Sharing**: Copy complete style configurations to clipboard for easy
-  sharing via email or chat
-- **📋 One-Click Copy**: Copy any prompt format to clipboard with toast
-  notifications
-- **💾 JSON Import/Export**: Load and save dimension configurations as JSON
-  files
-- **🔄 Real-time Updates**: Automatic prompt regeneration as you adjust settings
-- **📱 Responsive Design**: Works seamlessly on desktop and mobile devices
-- **🎯 Dimension Selection**: Radio button selection for grid and variation
-  prompts
-- **⚡ Toast Notifications**: User-friendly feedback for all actions
-- **🔍 Context Support**: Works with text, paragraphs, and image references
+- **🧠 Semantic extraction prompt**: generate the exact 20-dimension prompt for
+  any capable LLM, with an optional focus instruction such as
+  *"Focus on the style of the humor"*.
+- **🎛️ Calibration studio**: 20 dimensions, each with importance 1–100 and one
+  of 11 named spectrum values, plus the verbatim example from the source.
+- **🔍 Search and category filters**: find a dimension by name, explanation or
+  current value, or filter by tone, intellectual, subject, pacing or visual.
+- **🔁 11-step variations**: inspect the full spectrum of the dimension chosen
+  for variation and get a prompt that rewrites your target text once per step.
+- **3×3 variation grid**: two dimensions, three stops each, with a ready prompt
+  for image models or comparative runs.
+- **📋 Four prompt formats**: prompt for LLM, flat text prompt, text + JSON
+  payload (with `.json` download), and the grid prompt.
+- **🔗 Style sharing**: a complete share message with instructions and JSON,
+  copied in one click; import JSON back in three different shapes.
+- **📚 14 example profiles**: John Cleese humour, Skagen painters, cartoon
+  vector, Photoshop grading, jazz, noir, interior design and more.
+- **🌍 Four languages**: English, Danish, Spanish and Simplified Chinese, with
+  the choice remembered in `localStorage`.
+- **♿ Accessible by design**: ARIA tablist with full keyboard support, named
+  sliders, live announcements, skip link and WCAG AA contrast.
+- **⚡ No build step, no framework**: plain ES modules and custom elements.
 
 ## 🚀 How it Works
 
-1. **Input Context**: Provide text, paragraphs, or images as input
-2. **Dimension Extraction**: The tool asks the LLM to describe how it perceives
-   the context
-3. **Structured Output**: Returns a JSON object containing:
-   - 20 most important latent dimensions
-   - Category values for each dimension (e.g., "Calm", "Modern", "Muted")
-   - Explanations of each dimension
-   - 10 additional values showing the dimension's spectrum
-   - Examples of how dimensions appear in the input
-4. **Style Application**: Use the extracted semantic fingerprint to style other
-   content
+The builder is a loop around your own LLM. It never calls a model itself, so
+nothing is simulated:
+
+1. **Describe the context** — a joke, a paragraph, a style description or an
+   image description. Optionally add a focus instruction.
+2. **Copy the prompt for LLM** and run it in ChatGPT, Claude, Gemini or any
+   capable model.
+3. **Paste the JSON answer** in *Style share & JSON* and load it. The JSON is
+   accepted in three shapes: `{"latent_dimensions":[…]}`, the
+   `examples/dimensions.json` wrapper, or a bare array.
+4. **Calibrate** — move any dimension along its 11 spectrum values, adjust
+   importance, or load one of the 14 example profiles.
+5. **Export** — copy the flat text prompt, the text + JSON payload, download the
+   JSON, generate the 3×3 grid prompt, or build the 11-step variations prompt.
+6. **Share** — the share message contains the instructions and the complete JSON
+   so a colleague can reproduce your style in one paste.
 
 ## 📖 Example Use Cases
 
@@ -149,7 +146,7 @@ I'm sharing a style configuration with you! Here's how to use it:
 1. Visit: https://netsi1964.github.io/LatentDimensionPromptBuilder/
 2. Go to the "Adjust Dimensions" tab
 3. Paste the JSON data below into the textarea
-4. Click "Load JSON ↺" to apply the style
+4. Click "Load JSON" to apply the style
 
 JSON Data:
 {
@@ -567,12 +564,76 @@ into the tool!
 
 ## 🛠️ Usage
 
-1. Open the
-   [Latent Dimension Prompt Builder](https://netsi1964.github.io/LatentDimensionPromptBuilder/)
-2. Enter your context (text, paragraph, or upload an image)
-3. Click "Extract Dimensions" to analyze the semantic properties
-4. Review the structured JSON output with all latent dimensions
-5. Use the extracted semantic fingerprint for creative applications
+### Run it locally
+
+The app is plain ES modules, so it needs to be served over http (opening
+`index.html` from the filesystem will block module imports):
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000/
+```
+
+No install, no build, no dependencies.
+
+### Use it
+
+1. Open the app and pick a profile in **Preset library**, or keep the loaded one.
+2. In **Input & extraction**, describe your context and optionally focus the
+   reading, then copy the prompt into your LLM.
+3. Paste the JSON answer in **Style share & JSON** and press **Load JSON**.
+4. In **Adjust dimensions**, set importance and one of the 11 spectrum values
+   per dimension. Every change updates all prompt views immediately.
+5. Choose the dimension for variations with its radio button, then use **Text
+   variations (11×)** to copy a prompt that rewrites your target text per step.
+6. Export from **Text prompt**, **Text / JSON payload** or **3×3 variation grid**,
+   or share the whole style with **Share style**.
+
+### Project structure
+
+```
+index.html                  page shell, header, banner, footer
+css/design-tokens.css       Terracotta Studio colours, type, spacing, elevation
+css/base.css                reset, shell layout, utilities
+css/components.css          tabs, cards, sliders, tables, outputs, dialog
+js/app.js                   boot: locale, presets, then register components
+js/store.js                 single source of truth + change kinds
+js/prompts.js               pure prompt builders (meta, text, JSON, grid, variations, share)
+js/data/normalize.js        JSON shapes, validation, category derivation
+js/data/presets.js          loads examples/dimensions.json with a fallback
+js/i18n/                    translation engine and en/da/es/zh dictionaries
+js/components/              one custom element per file
+tests/                      Node tests for the pure modules
+```
+
+### Languages
+
+Interface strings live in `js/i18n/{en,da,es,zh}.js`. A test asserts that every
+locale has exactly the same key set and the same `{placeholders}`. To add a
+language, copy `en.js`, translate the values, register it in `js/i18n/i18n.js`
+and add it to `LOCALES`.
+
+### Accessibility
+
+- ARIA tablist with `aria-selected`, `aria-controls`, roving `tabindex`, and
+  Arrow/Home/End navigation.
+- Every slider has an accessible name and `aria-valuetext` for its current
+  spectrum value; importance inputs are paired with labels.
+- Skip link, one polite live region, visible focus rings, reduced-motion support.
+- Text meets 4.5:1 and control boundaries 3:1; `tests/contrast.test.js` checks the
+  token pairs the UI actually uses.
+
+### Tests
+
+```bash
+npm test
+```
+
+64 tests cover normalisation (all three JSON shapes), the prompt builders, store
+update semantics (including duplicate dimension names), preset loading and its
+fallback, dictionary parity and the contrast table. DOM behaviour is verified in
+a browser; the commands and exit codes are recorded in
+`.lc/mindful-sdlc/*/TEST.md`.
 
 ## 🔗 Resources
 

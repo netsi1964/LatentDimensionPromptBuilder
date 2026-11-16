@@ -5341,5 +5341,416 @@
         }
       ]
     }
+  },
+  {
+    "id": "coastal-cartoon-poster",
+    "title": "Coastal Cartoon Poster",
+    "description": "A flattened, whimsical coastal scene with visible brushwork, graphic poster elements and animated wildlife.",
+    "category": "Illustration",
+    "selectedDimension": "Whimsy Level",
+    "dimensions": {
+      "latent_dimensions": [
+        {
+          "name": "Brushstroke Visibility",
+          "explanation": "Degree to which individual paint strokes remain readable rather than blended away.",
+          "value": "Clearly Visible",
+          "importance": 82,
+          "example_value": "M 40 180 C 70 140, 110 220, 140 170",
+          "values": [
+            "Invisible",
+            "Nearly Invisible",
+            "Faint",
+            "Subtle",
+            "Present",
+            "Clearly Visible",
+            "Prominent",
+            "Expressive",
+            "Heavy",
+            "Impasto",
+            "Sculptural"
+          ]
+        },
+        {
+          "name": "Color Saturation",
+          "explanation": "Overall intensity and purity of hues across the image.",
+          "value": "Vibrant",
+          "importance": 91,
+          "example_value": "M 30 200 C 60 80, 140 80, 170 200",
+          "values": [
+            "Desaturated Gray",
+            "Muted",
+            "Soft",
+            "Moderate",
+            "Bright",
+            "Vibrant",
+            "Intense",
+            "Saturated",
+            "Neon",
+            "Electric",
+            "Maximum"
+          ]
+        },
+        {
+          "name": "Outline Strength",
+          "explanation": "Weight and continuity of contour lines separating forms.",
+          "value": "Medium",
+          "importance": 68,
+          "example_value": "M 50 50 L 150 50 L 150 150 L 50 150 Z",
+          "values": [
+            "None",
+            "Hairline",
+            "Thin",
+            "Light",
+            "Moderate Thin",
+            "Medium",
+            "Bold",
+            "Heavy",
+            "Thick",
+            "Ink Density",
+            "Filled Contour"
+          ]
+        },
+        {
+          "name": "Motion Dynamics",
+          "explanation": "Sense of speed, flapping, and kinetic energy conveyed by pose and elements.",
+          "value": "Active",
+          "importance": 87,
+          "example_value": "M 20 100 C 40 40, 80 160, 120 60",
+          "values": [
+            "Static",
+            "Still",
+            "Slight",
+            "Gentle",
+            "Moderate",
+            "Active",
+            "Dynamic",
+            "Energetic",
+            "Turbulent",
+            "Frenetic",
+            "Explosive"
+          ]
+        },
+        {
+          "name": "Facial Expressiveness",
+          "explanation": "Clarity and exaggeration of emotion on the main figure’s face.",
+          "value": "Clear",
+          "importance": 74,
+          "example_value": "M 80 90 C 90 70, 110 70, 120 90",
+          "values": [
+            "Neutral",
+            "Blank",
+            "Subtle",
+            "Mild",
+            "Noticeable",
+            "Clear",
+            "Strong",
+            "Exaggerated",
+            "Cartoonish",
+            "Extreme",
+            "Grotesque"
+          ]
+        },
+        {
+          "name": "Background Detail",
+          "explanation": "Amount of specific environmental information versus simplification.",
+          "value": "Descriptive",
+          "importance": 63,
+          "example_value": "M 10 300 C 50 250, 150 280, 200 220",
+          "values": [
+            "Empty",
+            "Minimal",
+            "Sparse",
+            "Simple",
+            "Moderate",
+            "Descriptive",
+            "Detailed",
+            "Rich",
+            "Dense",
+            "Overcrowded",
+            "Cluttered"
+          ]
+        },
+        {
+          "name": "Lighting Warmth",
+          "explanation": "Color temperature bias of the overall illumination.",
+          "value": "Warm Neutral",
+          "importance": 71,
+          "example_value": "M 0 100 L 200 100 L 200 120 L 0 120 Z",
+          "values": [
+            "Cool Blue",
+            "Cool",
+            "Cool Neutral",
+            "Neutral",
+            "Slightly Warm",
+            "Warm Neutral",
+            "Warm",
+            "Golden",
+            "Hot",
+            "Searing",
+            "Incandescent"
+          ]
+        },
+        {
+          "name": "Whimsy Level",
+          "explanation": "Degree of playful, absurd, or humorous invention in subject and arrangement.",
+          "value": "Playful",
+          "importance": 89,
+          "example_value": "M 60 150 C 40 100, 90 80, 120 140",
+          "values": [
+            "Serious",
+            "Literal",
+            "Mild",
+            "Light",
+            "Cheerful",
+            "Playful",
+            "Whimsical",
+            "Absurd",
+            "Surreal",
+            "Chaotic",
+            "Anarchic"
+          ]
+        },
+        {
+          "name": "Texture Density",
+          "explanation": "Visual roughness and variation in surface treatment.",
+          "value": "Painted",
+          "importance": 66,
+          "example_value": "M 30 250 C 40 240, 50 260, 60 250 C 70 240, 80 260, 90 250",
+          "values": [
+            "Smooth",
+            "Flat",
+            "Even",
+            "Slight",
+            "Textured",
+            "Painted",
+            "Rough",
+            "Heavy",
+            "Impasto",
+            "Sculpted",
+            "Relief"
+          ]
+        },
+        {
+          "name": "Composition Crowding",
+          "explanation": "How tightly elements fill the frame and interact spatially.",
+          "value": "Busy",
+          "importance": 77,
+          "example_value": "M 20 80 L 40 40 L 60 90 L 80 30 L 100 100",
+          "values": [
+            "Empty",
+            "Sparse",
+            "Open",
+            "Balanced",
+            "Moderate",
+            "Busy",
+            "Crowded",
+            "Dense",
+            "Packed",
+            "Overfilled",
+            "Claustrophobic"
+          ]
+        },
+        {
+          "name": "Perspective Flattening",
+          "explanation": "Degree to which depth is compressed into a more graphic, poster-like plane.",
+          "value": "Flattened",
+          "importance": 58,
+          "example_value": "M 10 200 L 190 180 L 190 220 L 10 240 Z",
+          "values": [
+            "Deep",
+            "Natural",
+            "Slight Depth",
+            "Moderate",
+            "Reduced",
+            "Flattened",
+            "Graphic",
+            "Poster",
+            "Planar",
+            "Flat",
+            "Two-Dimensional"
+          ]
+        },
+        {
+          "name": "Graphic Design Integration",
+          "explanation": "Presence and prominence of posters, logos, and typographic elements.",
+          "value": "Prominent",
+          "importance": 84,
+          "example_value": "M 140 40 L 190 40 L 190 120 L 140 120 Z",
+          "values": [
+            "None",
+            "Trace",
+            "Subtle",
+            "Present",
+            "Noticeable",
+            "Prominent",
+            "Dominant",
+            "Integrated",
+            "Central",
+            "Overwhelming",
+            "Total"
+          ]
+        },
+        {
+          "name": "Warm-Cool Contrast",
+          "explanation": "Strength of opposition between warm and cool color regions.",
+          "value": "Strong",
+          "importance": 72,
+          "example_value": "M 0 0 L 100 0 L 100 100 L 0 100 Z M 100 100 L 200 100 L 200 200 L 100 200 Z",
+          "values": [
+            "None",
+            "Minimal",
+            "Soft",
+            "Moderate",
+            "Clear",
+            "Strong",
+            "High",
+            "Vivid",
+            "Extreme",
+            "Clashing",
+            "Maximum"
+          ]
+        },
+        {
+          "name": "Edge Softness",
+          "explanation": "How blended or hard the boundaries between shapes are.",
+          "value": "Medium",
+          "importance": 54,
+          "example_value": "M 50 100 C 60 90, 90 90, 100 100",
+          "values": [
+            "Razor",
+            "Sharp",
+            "Crisp",
+            "Defined",
+            "Slightly Soft",
+            "Medium",
+            "Soft",
+            "Blended",
+            "Diffused",
+            "Hazy",
+            "Dissolved"
+          ]
+        },
+        {
+          "name": "Narrative Explicitness",
+          "explanation": "How clearly a story or event is communicated.",
+          "value": "Readable",
+          "importance": 79,
+          "example_value": "M 70 60 L 90 40 L 110 60 L 90 80 Z",
+          "values": [
+            "Ambiguous",
+            "Vague",
+            "Suggestive",
+            "Implied",
+            "Clear",
+            "Readable",
+            "Explicit",
+            "Direct",
+            "Literal",
+            "Captioned",
+            "Diagrammatic"
+          ]
+        },
+        {
+          "name": "Figure-to-Environment Scale",
+          "explanation": "Relative size and dominance of the main human figure versus surroundings.",
+          "value": "Balanced",
+          "importance": 61,
+          "example_value": "M 80 50 C 90 30, 110 30, 120 50 L 100 150 Z",
+          "values": [
+            "Tiny",
+            "Small",
+            "Modest",
+            "Medium Small",
+            "Medium",
+            "Balanced",
+            "Large",
+            "Dominant",
+            "Monumental",
+            "Overwhelming",
+            "Full Frame"
+          ]
+        },
+        {
+          "name": "Animal Activity",
+          "explanation": "Energy and number of animals interacting with the scene.",
+          "value": "Active",
+          "importance": 86,
+          "example_value": "M 30 120 C 40 80, 70 70, 90 110",
+          "values": [
+            "None",
+            "Static",
+            "Resting",
+            "Mild",
+            "Moving",
+            "Active",
+            "Flying",
+            "Chaotic",
+            "Swarming",
+            "Frenzied",
+            "Overrun"
+          ]
+        },
+        {
+          "name": "Local Cultural Markers",
+          "explanation": "Strength of recognizable regional or national visual references.",
+          "value": "Clear",
+          "importance": 69,
+          "example_value": "M 150 60 L 180 60 L 180 90 L 150 90 Z",
+          "values": [
+            "Generic",
+            "Faint",
+            "Subtle",
+            "Present",
+            "Noticeable",
+            "Clear",
+            "Strong",
+            "Specific",
+            "Dominant",
+            "Saturated",
+            "Total"
+          ]
+        },
+        {
+          "name": "Paint Thickness Impression",
+          "explanation": "Visual suggestion of how heavily the medium was applied.",
+          "value": "Medium",
+          "importance": 57,
+          "example_value": "M 40 220 C 50 210, 60 230, 70 220 C 80 210, 90 230, 100 220",
+          "values": [
+            "Flat",
+            "Thin",
+            "Light",
+            "Slight",
+            "Moderate Thin",
+            "Medium",
+            "Thick",
+            "Heavy",
+            "Impasto",
+            "Built-up",
+            "Sculptural"
+          ]
+        },
+        {
+          "name": "Humorous Exaggeration",
+          "explanation": "Degree of caricature and comic overstatement in forms and action.",
+          "value": "Strong",
+          "importance": 88,
+          "example_value": "M 90 70 C 70 40, 130 40, 110 70",
+          "values": [
+            "None",
+            "Slight",
+            "Mild",
+            "Noticeable",
+            "Clear",
+            "Strong",
+            "Exaggerated",
+            "Cartoon",
+            "Grotesque",
+            "Absurd",
+            "Extreme"
+          ]
+        }
+      ]
+    }
   }
 ]

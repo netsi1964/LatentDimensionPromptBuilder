@@ -1,0 +1,148 @@
+/*
+ * Terracotta Studio design tokens.
+ * Every colour a component may use is declared here so the contrast audit
+ * (tests/contrast.test.js) can read the same values the browser uses.
+ */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --canvas: #fbf9f6;
+  --surface: #ffffff;
+  --surface-subtle: #f5f3ef;
+  --surface-inset: #f1efea;
+  --surface-slate: #0f172a;
+  --surface-slate-2: #1e293b;
+
+  /* Lines */
+  --border: #e2e8f0;
+  /* 3.4:1 on the canvas — the minimum for control boundaries (WCAG 1.4.11). */
+  --border-strong: #7c8798;
+  --border-slate: #334155;
+
+  /* Text */
+  --text: #1e293b;
+  --text-strong: #0f172a;
+  --text-muted: #475569;
+  --text-inverse: #f8fafc;
+  --text-inverse-muted: #cbd5e1;
+  --text-on-soft: #94a3b8;
+  --on-solid: #ffffff;
+  --output-dark-text: #e2e8f0;
+
+  /* Selection */
+  --selection-bg: #fed7aa;
+  --selection-ink: #431407;
+
+  /* Icons
+     The select chevron is a token so its stroke colour is auditable in one
+     place. `currentColor` cannot be used inside url(). */
+  --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23475569' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+
+  /* Brand */
+  --primary: #c2410c;
+  --primary-hover: #9a3412;
+  --primary-bright: #ea580c;
+  --primary-soft: #fff4ed;
+  --primary-soft-border: #fed7aa;
+  --primary-ink: #7c2d12;
+  --primary-on: #ffffff;
+
+  /* Secondary / success */
+  --teal: #0d9488;
+  --teal-strong: #0f766e;
+  --teal-deep: #115e59;
+  --teal-soft: #f0fdfa;
+  --teal-border: #99f6e4;
+  --teal-ink: #115e59;
+
+  /* Semantic states */
+  --amber-soft: #fffbeb;
+  --amber-border: #fde68a;
+  --amber-ink: #92400e;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-ink: #991b1b;
+  --danger-deep: #7f1d1d;
+  --danger-soft-text: #fca5a5;
+
+  /* Banner */
+  --banner-mid: #9a3412;
+  --banner-end: #92400e;
+  --banner-soft-text: #ffedd5;
+
+  /* Focus */
+  --focus-ring: #ea580c;
+  --focus-ring-on-dark: #fdba74;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-xs: 0.6875rem;   /* 11px */
+  --fs-sm: 0.8125rem;   /* 13px */
+  --fs-base: 0.9375rem; /* 15px */
+  --fs-md: 1.0625rem;   /* 17px */
+  --fs-lg: 1.25rem;     /* 20px */
+  --fs-xl: 1.5rem;      /* 24px */
+  --fs-2xl: 1.875rem;   /* 30px */
+  --fs-3xl: 2.25rem;    /* 36px */
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.4;
+  --lh-base: 1.6;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 3rem;
+
+  /* Radii */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
+  --shadow-2: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --shadow-3: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-primary: 0 2px 6px rgba(194, 65, 12, 0.24);
+
+  /* Layout */
+  --layout-max: 78rem;
+  --layout-pad: 1rem;
+  --header-height: 4.5rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --layout-pad: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --layout-pad: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

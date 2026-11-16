@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Latent Dimension Prompt Builder (LDPB) — AI Semantic Extraction Studio</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            terracotta: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              300: '#fdba74',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+              900: '#7c2d12',
+            },
+            tealbrand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+            },
+            surface: {
+              canvas: '#fbf9f6',
+              card: '#ffffff',
+              subtle: '#f5f3ef',
+              border: '#e8e5df',
+            }
+          },
+          boxShadow: {
+            'glow-sm': '0 0 16px -2px rgba(249, 115, 22, 0.18)',
+            'glow-lg': '0 0 32px -4px rgba(249, 115, 22, 0.25)',
+            'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Accessibility skip link */
+    .skip-link:focus {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      width: auto;
+      height: auto;
+      clip: auto;
+      padding: 0.75rem 1.25rem;
+      background: #c2410c;
+      color: white;
+      font-weight: 700;
+      border-radius: 0.75rem;
+      z-index: 9999;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+    }
+    
+    /* Range slider custom styling */
+    input[type=range] {
+      accent-color: #ea580c;
+    }
+    input[type=range]:focus-visible {
+      outline: 2px solid #ea580c;
+      outline-offset: 3px;
+    }
+
+    /* Subtle pulsing glow for extraction */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.7; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+
+    /* Custom Glassmorphism */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(234, 88, 12, 0.12);
+    }
+
+    /* Scrollbar refinement */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1efea;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #fed7aa;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ea580c;
+    }
+    
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-full bg-[#fbf9f6] text-slate-800 font-sans antialiased selection:bg-orange-200 flex flex-col">
+<!-- A11Y Skip Navigation Link -->
+<a class="sr-only skip-link" href="#main-content">Skip to main content</a>
+<!-- Live Toast Notification Container -->
+<div aria-live="polite" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 pointer-events-none" id="toast-container"></div>
+<!-- Global Header -->
+<header class="bg-white/90 backdrop-blur-md border-b border-orange-100/90 sticky top-0 z-40 shadow-sm">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+<!-- Brand & Title -->
+<div class="flex items-center gap-3.5">
+<div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-terracotta-500 via-terracotta-600 to-terracotta-700 flex items-center justify-center text-white shadow-md shadow-orange-500/25 ring-2 ring-orange-200/60 transition-transform hover:scale-105">
+<span class="material-symbols-outlined text-[24px]">hub</span>
+<span class="absolute -top-1 -right-1 flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-teal-500 ring-2 ring-white"></span>
+</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h1 class="text-xl font-extrabold tracking-tight text-slate-900">
+              Latent Dimension <span class="bg-gradient-to-r from-terracotta-600 to-terracotta-500 bg-clip-text text-transparent">Prompt Builder</span>
+</h1>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-tealbrand-700 border border-teal-200/70">
+<span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> AI Latent Vector Studio
+            </span>
+</div>
+<p class="text-xs text-slate-500 hidden sm:flex items-center gap-1.5" data-i18n="tagline">
+<span>Extract, quantify &amp; synthesize high-dimensional semantic styles across LLMs</span>
+</p>
+</div>
+</div>
+<!-- Header Actions: netst.dk link, language selector & dark mode / contrast -->
+<div class="flex items-center gap-3">
+<!-- Live status aria-live element -->
+<div aria-atomic="true" aria-live="polite" class="sr-only" id="a11y-announcer"></div>
+<!-- netsi.dk attribution button -->
+<a class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-terracotta-600 hover:bg-orange-50/80 rounded-xl transition-all border border-slate-200/90 shadow-2xs" href="https://www.netsi.dk" rel="noopener noreferrer" target="_blank">
+<span class="w-2 h-2 rounded-full bg-orange-500"></span>
+<span>By netsi.dk</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+<!-- Repo Link -->
+<a class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200/80 transition-colors focus:ring-2 focus:ring-terracotta-500" href="https://github.com/netsi1964/LatentDimensionPromptBuilder" rel="noopener noreferrer" target="_blank" title="View on GitHub">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
+</a>
+<!-- i18n Selector (da, en, es, zh) -->
+<div class="relative flex items-center bg-slate-100/90 hover:bg-slate-200/70 rounded-xl p-1 border border-slate-200 transition-colors">
+<label class="sr-only" for="language-select">Choose Language</label>
+<span class="material-symbols-outlined text-[16px] text-slate-500 pl-1.5 pointer-events-none">translate</span>
+<select aria-label="Select Language (i18n)" class="bg-transparent text-xs font-bold text-slate-700 py-1.5 pr-2 pl-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-terracotta-600 cursor-pointer" id="language-select">
+<option selected="" value="en">English (EN)</option>
+<option value="da">Dansk (DA)</option>
+<option value="es">Español (ES)</option>
+<option value="zh">中文 (ZH)</option>
+</select>
+</div>
+<!-- High contrast toggle button -->
+<button aria-pressed="false" class="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-terracotta-600 transition-colors" id="contrast-toggle-btn" title="Toggle Enhanced High Contrast" type="button">
+<span class="sr-only">Toggle high contrast mode</span>
+<span class="material-symbols-outlined text-[18px]">contrast</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Interactive Sub-Banner with Quick Presets -->
+<div class="bg-gradient-to-r from-orange-600 via-terracotta-600 to-amber-600 text-white text-xs py-2 px-4 shadow-inner border-b border-orange-700/20">
+<div class="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-2">
+<div class="flex items-center gap-2">
+<span class="bg-white/20 backdrop-blur-xs px-2 py-0.5 rounded font-extrabold uppercase tracking-wider text-[10px] text-orange-100">Live AI Studio</span>
+<span data-i18n="banner" id="banner-text">Built with Vanilla JS Web Component architecture, keyboard navigation, and full ARIA semantics.</span>
+</div>
+<div class="flex items-center gap-3 text-xs font-semibold">
+<span class="text-orange-200">Featured Presets:</span>
+<button class="hover:text-orange-100 underline decoration-white/50 focus:outline-none focus:ring-2 focus:ring-white rounded px-1 transition-colors" id="quick-load-cleese">John Cleese Satire</button>
+<span class="text-white/40">•</span>
+<button class="hover:text-orange-100 underline decoration-white/50 focus:outline-none focus:ring-2 focus:ring-white rounded px-1 transition-colors" id="quick-load-skagen">Skagen Art Light</button>
+<span class="text-white/40">•</span>
+<button class="hover:text-orange-100 underline decoration-white/50 focus:outline-none focus:ring-2 focus:ring-white rounded px-1 transition-colors" id="quick-load-cartoon">Cartoon Vector</button>
+</div>
+</div>
+</div>
+<!-- Main Application Area -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8" id="main-content" tabindex="-1">
+<!-- Custom Web Component Mounting Point -->
+<latent-dimension-app></latent-dimension-app>
+</main>
+<!-- Footer inspired by netsi.dk style -->
+<footer class="bg-slate-900 text-slate-400 py-12 mt-16 border-t border-slate-800">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm">
+<div class="flex items-center gap-3.5">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-terracotta-500 to-terracotta-700 flex items-center justify-center text-white font-black text-sm shadow-md">N</div>
+<div>
+<p class="text-white font-bold tracking-tight">Sten Hougaard • netsi.dk</p>
+<p class="text-xs text-slate-400">Software Developer | AI Specialist • Bæredygtig &amp; menneskevenlig AI</p>
+</div>
+</div>
+<div class="flex items-center gap-6 text-xs text-slate-400 font-medium">
+<a class="hover:text-white transition-colors underline focus:ring-2 focus:ring-orange-500 rounded" href="https://github.com/netsi1964/LatentDimensionPromptBuilder" rel="noopener noreferrer" target="_blank">GitHub Repository</a>
+<a class="hover:text-white transition-colors underline focus:ring-2 focus:ring-orange-500 rounded" href="https://netsi1964.github.io/LatentDimensionPromptBuilder/" rel="noopener noreferrer" target="_blank">Live Original App</a>
+<a class="hover:text-white transition-colors underline focus:ring-2 focus:ring-orange-500 rounded" href="https://www.netsi.dk" rel="noopener noreferrer" target="_blank">netsi.dk</a>
+</div>
+<p class="text-xs text-slate-500">© 2026 MIT License. "Because to an LLM, everything is just data."</p>
+</div>
+</footer>
+<!-- Vanilla JS Custom Web Component Implementation -->
+<script>
+    // i18n Translations Dictionary (en, da, es, zh)
+    const I18N_DATA = {
+      en: {
+        tagline: "Extract, quantify & synthesize high-dimensional semantic styles across LLMs",
+        banner: "Built with Vanilla JS Web Component architecture, keyboard navigation, and full ARIA semantics.",
+        tabs: {
+          extract_studio: "Input & Extraction Studio",
+          prompt_llm: "Prompt for LLM",
+          adjust_dimensions: "Adjust Dimensions",
+          text_variations: "Text Variations (11x)",
+          grid_prompt: "3x3 Variation Grid",
+          text_prompt: "Text Prompt",
+          text_json_prompt: "Text / JSON Payload",
+          preset_library: "Preset Library",
+          style_sharing: "Style Share & JSON"
+        },
+        buttons: {
+          copy: "Copy to Clipboard",
+          copied: "Copied!",
+          load_json: "Import / Export JSON",
+          share_style: "Share Style Link",
+          extract: "🧠 Extract Semantic Dimensions",
+          extracting: "Extracting Latent Space...",
+          apply_focus: "Apply Modifier",
+          reset: "Reset to Default",
+          test_variation: "Preview Variation Sentence",
+          load_preset: "Load Preset into Studio",
+          use_dimension: "Select for variations",
+          export_share: "Copy Shareable Prompt"
+        },
+        headings: {
+          input_title: "1. Input Context & Extraction Studio",
+          input_subtitle: "Paste sample text, style passage, or upload image references to distill into 20 defining latent axes.",
+          focus_label: "Prompt Modifier / Focus on parts (README recommendation):",
+          focus_hint: "e.g. 'Focus on the style of the humor', 'Focus on visual lighting, colors and textures'",
+          dimensions_title: "Active Latent Space Dimensions",
+          dimensions_subtitle: "Fine-tune importance weight (1-100) or position sliders across 11 discrete spectrum categories.",
+          filter_label: "Filter dimensions:",
+          search_placeholder: "Search dimension name or tags...",
+          variations_title: "11-Step Spectrum Variations Generator",
+          variations_subtitle: "Inspect the active dimension scaled along its entire semantic spectrum. Test it dynamically on sample text.",
+          grid_title: "3x3 Orthogonal Latent Matrix Generator",
+          grid_subtitle: "Dual-axis parameter grid for automated variation matrix generation in Midjourney, DALL-E, or LLMs."
+        },
+        labels: {
+          importance: "Importance:",
+          current_setting: "Current setting:",
+          ref_quote: "Ref Quote:",
+          sample_test_sentence: "Target Sentence to Transform:"
+        }
+      },
+      da: {
+        tagline: "Udtræk, kvantificér og overfør semantiske stilarter på tværs af LLM'er",
+        banner: "Bygget med Vanilla JS Web Component arkitektur, tastaturnavigation og fuld ARIA tilgængelighed.",
+        tabs: {
+          extract_studio: "Input & Ekstraktions Studio",
+          prompt_llm: "Prompt til LLM",
+          adjust_dimensions: "Juster Dimensioner",
+          text_variations: "Tekst Variationer (11x)",
+          grid_prompt: "3x3 Gitter Variationer",
+          text_prompt: "Tekst Prompt",
+          text_json_prompt: "Tekst / JSON Payload",
+          preset_library: "Eksempel Bibliotek",
+          style_sharing: "Del Stil & JSON"
+        },
+        buttons: {
+          copy: "Kopiér til udklipsholder",
+          copied: "Kopieret!",
+          load_json: "Import / Eksport JSON",
+          share_style: "Del Stil Link",
+          extract: "🧠 Udtræk Semantiske Dimensioner",
+          extracting: "Analyserer latent rum...",
+          apply_focus: "Anvend fokus",
+          reset: "Nulstil standard",
+          test_variation: "Forhåndsvis sætning",
+          load_preset: "Indlæs i Studio",
+          use_dimension: "Vælg til variationer",
+          export_share: "Kopiér delbar besked"
+        },
+        headings: {
+          input_title: "1. Input Kontekst & Ekstraktions Studio",
+          input_subtitle: "Indsæt eksempeltekst, stilafsnit eller upload billeder for at destillere 20 definerende latente akser.",
+          focus_label: "Prompt Modifier / Fokuser på dele (fra README tip):",
+          focus_hint: "F.eks. 'Fokusér på humorens stil og satire' eller 'Fokusér på lys og penselstrøg'",
+          dimensions_title: "Aktive Latente Dimensioner",
+          dimensions_subtitle: "Finjuster vigtighed (1-100) eller træk i skyderne over de 11 diskrete spektre.",
+          filter_label: "Filtrér dimensioner:",
+          search_placeholder: "Søg efter navn eller tags...",
+          variations_title: "11-Trins Spektrum Variationsgenerator",
+          variations_subtitle: "Se den valgte dimension skaleret fra minimum til ekstremt. Afprøv med en testsætning.",
+          grid_title: "3x3 Orthogonal Latent Matrix Generator",
+          grid_subtitle: "Dobbelt-akse parametergitter til automatisk variationsmatrix for Midjourney, DALL-E eller LLMs."
+        },
+        labels: {
+          importance: "Vigtighed:",
+          current_setting: "Nuværende værdi:",
+          ref_quote: "Ref Citat:",
+          sample_test_sentence: "Målsætning der skal transformeres:"
+        }
+      },
+      es: {
+        tagline: "Extrae, cuantifica y sintetiza estilos semánticos entre LLMs",
+        banner: "Construido con arquitectura de Web Components Vanilla JS, navegación por teclado y semántica ARIA completa.",
+        tabs: {
+          extract_studio: "Estudio de Extracción e Input",
+          prompt_llm: "Prompt para LLM",
+          adjust_dimensions: "Ajustar Dimensiones",
+          text_variations: "Variaciones de Texto (11x)",
+          grid_prompt: "Cuadrícula 3x3",
+          text_prompt: "Prompt de Texto",
+          text_json_prompt: "Texto / JSON Payload",
+          preset_library: "Biblioteca de Estilos",
+          style_sharing: "Compartir Estilo y JSON"
+        },
+        buttons: {
+          copy: "Copiar al portapapeles",
+          copied: "¡Copiado!",
+          load_json: "Importar / Exportar JSON",
+          share_style: "Compartir Estilo",
+          extract: "🧠 Extraer Dimensiones Semánticas",
+          extracting: "Extrayendo espacio latente...",
+          apply_focus: "Aplicar modificador",
+          reset: "Restablecer",
+          test_variation: "Previsualizar variación",
+          load_preset: "Cargar en el Estudio",
+          use_dimension: "Seleccionar para variaciones",
+          export_share: "Copiar Mensaje Compartible"
+        },
+        headings: {
+          input_title: "1. Contexto de Entrada & Estudio de Extracción",
+          input_subtitle: "Pega texto de muestra o sube referencias visuales para destilar 20 ejes latentes esenciales.",
+          focus_label: "Modificador de Prompt / Enfoque (recomendación README):",
+          focus_hint: "Ej. 'Focus on the style of the humor' o 'Focus on lighting and warm color palette'",
+          dimensions_title: "Dimensiones Latentes Activas",
+          dimensions_subtitle: "Ajusta la importancia (1-100) o desliza por el espectro de 11 categorías discretas.",
+          filter_label: "Filtrar dimensiones:",
+          search_placeholder: "Buscar dimensión...",
+          variations_title: "Generador de Variaciones en Espectro (11 Pasos)",
+          variations_subtitle: "Analiza la dimensión activa a lo largo de todo su espectro y pruébala en texto real.",
+          grid_title: "Generador de Matriz 3x3",
+          grid_subtitle: "Matriz ortogonal de dos ejes para variaciones en Midjourney, DALL-E o LLMs."
+        },
+        labels: {
+          importance: "Importancia:",
+          current_setting: "Ajuste actual:",
+          ref_quote: "Cita Ref:",
+          sample_test_sentence: "Frase objetivo a transformar:"
+        }
+      },
+      zh: {
+        tagline: "利用大语言模型提取、量化并在不同内容间迁移高维语义风格",
+        banner: "采用原生 JavaScript 自定义 Web 组件架构构建，支持无障碍键盘导航与完整 ARIA 语义。",
+        tabs: {
+          extract_studio: "输入与提取工作台",
+          prompt_llm: "大模型提示词",
+          adjust_dimensions: "调节潜在维度",
+          text_variations: "11档文本变体",
+          grid_prompt: "3x3 正交变体矩阵",
+          text_prompt: "纯文本提示",
+          text_json_prompt: "文本 / JSON 格式",
+          preset_library: "预设风格库",
+          style_sharing: "风格分享与 JSON"
+        },
+        buttons: {
+          copy: "复制到剪贴板",
+          copied: "已复制！",
+          load_json: "导入 / 导出 JSON",
+          share_style: "分享风格链接",
+          extract: "🧠 提取潜在语义维度",
+          extracting: "正在解析潜在空间...",
+          apply_focus: "应用侧重指令",
+          reset: "重置为默认",
+          test_variation: "预览变体句子",
+          load_preset: "载入到工作台",
+          use_dimension: "选为变体基准",
+          export_share: "复制可分享的风格信息"
+        },
+        headings: {
+          input_title: "1. 输入上下文与提取工作室",
+          input_subtitle: "输入文本范例或上传视觉参考，一键提炼 20 个具有决定意义的潜在特征维度。",
+          focus_label: "提示词微调/侧重说明（参考 README 建议）：",
+          focus_hint: "例如：'Focus on the style of the humor' 或 'Focus on lighting and color palette'",
+          dimensions_title: "活跃的潜在语义维度",
+          dimensions_subtitle: "微调权重（1-100）或拖动滑块沿着 11 档离散的光谱类别微调。",
+          filter_label: "筛选维度：",
+          search_placeholder: "搜索维度名称或标签...",
+          variations_title: "11 档光谱变体生成器",
+          variations_subtitle: "查看当前选定维度在整个光谱轴上的演进，并在目标句子上实时预览效果。",
+          grid_title: "3x3 正交双轴潜在矩阵",
+          grid_subtitle: "为 Midjourney、DALL-E 或 LLM 生成包含双向参数的 3x3 变体生成指令。"
+        },
+        labels: {
+          importance: "重要度权重：",
+          current_setting: "当前取值：",
+          ref_quote: "参考引言：",
+          sample_test_sentence: "待转换的目标文本范例："
+        }
+      }
+    };
+
+    // Full curated datasets matching the GitHub repo & original app screenshots
+    const PRESETS = {
+      cleese: {
+        id: "cleese",
+        title: "John Cleese Style Humor (Satire & Wit)",
+        tag: "Satire & Comedy",
+        category: "humor",
+        focus: "Focus on the subtle wit, sharp irony, and dry British mockery of authority.",
+        description: "Extracted subtle wit, sharp irony, and authority mockery based on classic British comedy (e.g. Monty Python / Fawlty Towers).",
+        sample_context: "The government announced a new committee to investigate why previous committees produced no actionable results. Citizen reaction was remarkably polite.",
+        dimensions: [
+          {
+            name: "Sarcasm Intensity",
+            category: "Tone",
+            explanation: "The harshness or bite of the sarcastic tone",
+            value: "Moderate Sarcasm",
+            importance: 88,
+            example_value: "\"people couldn't figure out which side of the stamp to spit on\"",
+            values: ["Sincere", "Light", "Playful", "Dry", "Wry", "Moderate Sarcasm", "Cutting", "Bitter", "Scornful", "Cruel", "Venomous"]
+          },
+          {
+            name: "Cleverness Quotient",
+            category: "Intellectual",
+            explanation: "The level of intellectual play or wordplay in the joke",
+            value: "Wittily Constructed",
+            importance: 92,
+            example_value: "\"commemorative stamps commemorating lawyers\"",
+            values: ["Dull", "Literal", "Plain", "Simple", "Slightly Clever", "Wittily Constructed", "Clever", "Sharp", "Ingenious", "Brilliant", "Genius"]
+          },
+          {
+            name: "Authority Satire",
+            category: "Subject",
+            explanation: "Degree of mockery or critique aimed at figures of authority",
+            value: "Sarcastic",
+            importance: 85,
+            example_value: "\"they had to withdraw them\"",
+            values: ["Respectful", "Earnest", "Gentle", "Playful", "Ironic", "Sarcastic", "Cutting", "Disrespectful", "Ridiculing", "Scathing", "Defamatory"]
+          },
+          {
+            name: "Irony Density",
+            category: "Tone",
+            explanation: "How much of the premise relies on layered irony",
+            value: "High Irony",
+            importance: 84,
+            example_value: "\"postage stamps of honorable lawyers\"",
+            values: ["None", "Low", "Light", "Implied", "Moderate", "High Irony", "Explicit", "Layered", "Recursive", "Meta-Ironic", "Post-Ironic"]
+          },
+          {
+            name: "Delivery Sharpness",
+            category: "Pacing",
+            explanation: "The abruptness and timing of the punchline delivery",
+            value: "Snappy",
+            importance: 76,
+            example_value: "\"spit on\"",
+            values: ["Rambling", "Drawn-out", "Gradual", "Flowing", "Smooth", "Snappy", "Abrupt", "Jarring", "Blunt", "Sudden", "Staccato"]
+          },
+          {
+            name: "Absurdity Level",
+            category: "Tone",
+            explanation: "The degree of surreal logic or comic stretch",
+            value: "Mildly Absurd",
+            importance: 71,
+            example_value: "\"which side to spit on\"",
+            values: ["Realistic", "Grounded", "Believable", "Commonplace", "Dry", "Mildly Absurd", "Silly", "Goofy", "Ridiculous", "Ludicrous", "Surreal"]
+          }
+        ]
+      },
+      skagen: {
+        id: "skagen",
+        title: "Skagensmalernes Artistic Style",
+        tag: "Nordic Impressionism",
+        category: "visual",
+        focus: "Focus on the outdoor lighting, golden twilight hour, coastal reflections, and textured brushwork.",
+        description: "Captures natural coastal light, delicate maritime realism, everyday fishing life, and warm Nordic twilight tones.",
+        sample_context: "Late afternoon on the northern beach of Grenen, Denmark where two seas meet under a vast expansive pastel horizon.",
+        dimensions: [
+          {
+            name: "Lighting Direction & Warmth",
+            category: "Lighting",
+            explanation: "The golden-hour maritime glow typical of northern Denmark shores",
+            value: "Nordic Golden Twilight",
+            importance: 96,
+            example_value: "Low sun reflections bouncing across wet sand and linen clothes",
+            values: ["Dim Fog", "Cool Overcast", "Neutral Daylight", "Direct Noon", "Warm Afternoon", "Nordic Golden Twilight", "Blue Hour Radiance", "Dramatic Sunset", "Bioluminescent", "Painterly Twilight", "Hyper-Glow"]
+          },
+          {
+            name: "Brushstroke Texture",
+            category: "Texture",
+            explanation: "Impressionistic tactile impasto vs photographic smoothness",
+            value: "Loose Textured Impasto",
+            importance: 90,
+            example_value: "Visible oil bristle strokes rendering crashing waves and dunes",
+            values: ["Hyper-Smooth", "Fine Glaze", "Soft Blended", "Traditional Canvas", "Subtle Stroke", "Loose Textured Impasto", "Expressive Dab", "Palette Knife", "Raw Canvas Marks", "Chunky Relief", "Sculptural Paint"]
+          },
+          {
+            name: "Color Harmony Scheme",
+            category: "Color",
+            explanation: "Analogous ocean blues, sandy ambers, and clean linen whites",
+            value: "Coastal Harmonious",
+            importance: 89,
+            example_value: "Ocean navy transitioning into golden dune grasses",
+            values: ["Monochrome Ash", "Muted Earth", "Subdued Pastel", "Naturalistic", "Balanced Triad", "Coastal Harmonious", "Vibrant Marine", "High Contrast Warmth", "Luminous Cyan-Orange", "Intense Jewel", "Saturated Prism"]
+          },
+          {
+            name: "Atmospheric Depth",
+            category: "Atmosphere",
+            explanation: "Salt-mist aerial perspective blurring the horizon line",
+            value: "Soft Coastal Haze",
+            importance: 82,
+            example_value: "Distant ships softening into sea-sky boundary",
+            values: ["Razor Flat", "Pin-sharp Depth", "Subtle Falloff", "Classic Vignette", "Gentle Diffusion", "Soft Coastal Haze", "Dense Sea Fog", "Romantic Mist", "Dreamlike Fog", "Opaque Vapor", "Ethereal Horizon"]
+          }
+        ]
+      },
+      cartoon: {
+        id: "cartoon",
+        title: "Cartoon Line & Vector Style",
+        tag: "Graphic Illustration",
+        category: "visual",
+        focus: "Focus on outline weights, cel-shading gradients, expressive character silhouetting.",
+        description: "Clean bold contours, flat vibrant shading, and dynamic graphic character suitable for comic illustrations.",
+        sample_context: "An energetic robotic courier racing across a cheerful futuristic skyline carrying an glowing package.",
+        dimensions: [
+          {
+            name: "Line Weight Consistency",
+            category: "Linework",
+            explanation: "Controls the thickness and uniformity of outlines",
+            value: "Strong Bold Outline",
+            importance: 94,
+            example_value: "Heavy 4px smooth vector stroke around character silhouettes",
+            values: ["Hairline", "Delicate", "Pencil Sketch", "Variable Weight", "Medium Pen", "Strong Bold Outline", "Chunky Marker", "Ink Density", "Sticker Border", "Ultra Comic Contour", "Heavy Die-cut"]
+          },
+          {
+            name: "Color Saturation",
+            category: "Color",
+            explanation: "Vividness and punch of the illustration fills",
+            value: "Vibrant Pop",
+            importance: 91,
+            example_value: "Flat saturated primary and secondary cel blocks",
+            values: ["Desaturated Gray", "Muted Vintage", "Soft Pastel", "Natural Tint", "Brightened Flat", "Vibrant Pop", "High Saturation", "Punchy Cel", "Fluorescent Tint", "Neon Intense", "Electric Hypercolor"]
+          },
+          {
+            name: "Shadow Complexity",
+            category: "Shading",
+            explanation: "Hard cel-cut shadows vs continuous smooth gradients",
+            value: "2-Tone Cel Cut",
+            importance: 83,
+            example_value: "Sharp diagonal cut shadow with no feathering",
+            values: ["No Shadow", "Subtle Ambient Occlusion", "1-Tone Minimal Drop", "2-Tone Cel Cut", "Layered Cel Shading", "Halftone Dot Screen", "Soft Airbrush", "Multi-Pass Cel", "Dynamic Cast Shadow", "Stylized Rim Light", "Hyper-Rendered Cel"]
+          },
+          {
+            name: "Exaggeration Factor",
+            category: "Form",
+            explanation: "Anatomical or perspective distortion for comedic punch",
+            value: "Dynamic Cartoon Stretch",
+            importance: 79,
+            example_value: "Elongated limbs and oversized expressive eyes",
+            values: ["Strict Blueprint", "Realistic Proportion", "Subtle Stylization", "Heroic Athletic", "Expressive Posing", "Dynamic Cartoon Stretch", "Rubber Hose Elastic", "Caricature Distortion", "Extreme Chibi", "Wild Anamorphic", "Surreal Fracture"]
+          }
+        ]
+      },
+      photoshop: {
+        id: "photoshop",
+        title: "Photoshop Cinematic Compositing Style",
+        tag: "Post-Production",
+        category: "visual",
+        focus: "Focus on lens flare, color grading LUTs, high-pass sharpening, and matte painting integration.",
+        description: "Polished modern movie poster grading with volumetric lighting, film grain, and crisp subject isolation.",
+        sample_context: "An astronaut looking towards a monolith on a desolate volcanic planet under dual moons.",
+        dimensions: [
+          {
+            name: "Color Grading LUT",
+            category: "Color",
+            explanation: "The global cinematic color palette treatment",
+            value: "Teal & Orange Grade",
+            importance: 95,
+            example_value: "Deep cyan shadows paired with warm tungsten highlights on suit visor",
+            values: ["Flat RAW", "Natural Rec709", "Faded Bleach", "Warm Sepia", "Cool Matrix Green", "Teal & Orange Grade", "Cross-Processed Film", "Monochrome High-Key", "Moody Noir", "Infrared Hyper-Shift", "Cyberpunk Neon Shift"]
+          },
+          {
+            name: "Volumetric Atmosphere",
+            category: "Atmosphere",
+            explanation: "God-rays, particles, smoke, and depth haze",
+            value: "Cinematic Light Beams",
+            importance: 87,
+            example_value: "Visible sun shafts slicing through particulate atmospheric dust",
+            values: ["Clean Studio Air", "Subtle Vignette", "Light Dust Specks", "Mild Room Haze", "Backlit Atmospheric Glow", "Cinematic Light Beams", "Heavy Smoke Plumes", "Dramatic Steam & Fog", "Dense Sandstorm", "Volcanic Ash Cloud", "Supernatural Particle Field"]
+          }
+        ]
+      }
+    };
+
+    // Main App Web Component
+    class LatentDimensionApp extends HTMLElement {
+      constructor() {
+        super();
+        this.currentLang = 'en';
+        this.activeTab = 'adjust_dimensions';
+        this.data = JSON.parse(JSON.stringify(PRESETS.cleese));
+        this.selectedVariationIndex = 0;
+        this.searchQuery = '';
+        this.activeCategoryFilter = 'all';
+        this.isExtracting = false;
+        this.focusPromptModifier = this.data.focus;
+        this.userContextInput = this.data.sample_context;
+        this.testSentenceInput = "The department published its annual efficiency plan with zero fanfare.";
+      }
+
+      connectedCallback() {
+        this.render();
+        this.bindEvents();
+      }
+
+      t(path) {
+        const keys = path.split('.');
+        let val = I18N_DATA[this.currentLang];
+        for (const k of keys) {
+          if (!val) break;
+          val = val[k];
+        }
+        return val || path;
+      }
+
+      setLanguage(lang) {
+        if (!I18N_DATA[lang]) return;
+        this.currentLang = lang;
+        this.render();
+        this.showToast(`Switched language to ${lang.toUpperCase()}`);
+      }
+
+      loadPreset(presetKey) {
+        if (!PRESETS[presetKey]) return;
+        this.data = JSON.parse(JSON.stringify(PRESETS[presetKey]));
+        this.selectedVariationIndex = 0;
+        this.focusPromptModifier = this.data.focus;
+        this.userContextInput = this.data.sample_context;
+        this.render();
+        this.showToast(`Loaded preset: ${this.data.title}`);
+        this.announceA11y(`Loaded preset ${this.data.title}`);
+      }
+
+      announceA11y(msg) {
+        const el = document.getElementById('a11y-announcer');
+        if (el) {
+          el.textContent = '';
+          setTimeout(() => { el.textContent = msg; }, 50);
+        }
+      }
+
+      showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-xs font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${
+          type === 'success' 
+            ? 'bg-slate-900 text-white border-orange-500/40 shadow-orange-950/20' 
+            : 'bg-red-900 text-white border-red-500'
+        }`;
+        toast.innerHTML = `
+          <span class="material-symbols-outlined text-[18px] text-terracotta-400">check_circle</span>
+          <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 350);
+        }, 3200);
+      }
+
+      // Prompt Generation functions matching repo standards
+      generateSystemMetaPrompt() {
+        const focusText = this.focusPromptModifier ? `\nFocus note: "${this.focusPromptModifier}"\n` : '';
+        const inputSample = this.userContextInput ? `\nTarget Context:\n"""\n${this.userContextInput}\n"""\n` : '';
+
+        return `From the given input, generate a JSON object with the key "latent_dimensions" containing the 20 most defining latent space parameters.${focusText}${inputSample}
+Each parameter must include:
+- "name": A concise, descriptive name for the latent feature.
+- "explanation": A short explanation of what this latent feature controls or represents.
+- "value": A meaningful category value (string) selected as the middle (6th) element of the "values" array.
+- "importance": An integer between 1 and 100 representing how dominant this parameter is for the output.
+- "example_value": One example of how this latent feature is expressed in the context.
+- "values": An array of 11 distinct spectrum values ordered from low/polar opposite to extreme high.`;
+      }
+
+      generateTextPrompt() {
+        return this.data.dimensions.map(d => `${d.name}: "${d.value}" [Importance: ${d.importance}/100]`).join(', ');
+      }
+
+      generateJsonPrompt() {
+        return JSON.stringify({
+          style_title: this.data.title,
+          tag: this.data.tag,
+          focus_guideline: this.focusPromptModifier,
+          extracted_at: new Date().toISOString(),
+          latent_dimensions: this.data.dimensions
+        }, null, 2);
+      }
+
+      generateShareMessage() {
+        return `🔗 Latent Dimension Prompt Builder - Style Share
+Profile: ${this.data.title} (${this.data.tag})
+Guideline: ${this.focusPromptModifier || 'N/A'}
+
+Key Dimensions:
+${this.data.dimensions.slice(0, 4).map(d => `• ${d.name}: ${d.value} (${d.importance}/100)`).join('\n')}
+
+Explore & remix in Latent Dimension Prompt Builder:
+https://netsi1964.github.io/LatentDimensionPromptBuilder/`;
+      }
+
+      generateVariationSentence(spectrumVal) {
+        const dim = this.data.dimensions[this.selectedVariationIndex] || this.data.dimensions[0];
+        return `[Transformed with ${dim.name} set to "${spectrumVal}"] -> ${this.testSentenceInput} (Style signature: ${spectrumVal.toLowerCase()})`;
+      }
+
+      render() {
+        const t = this.t.bind(this);
+        const activeTab = this.activeTab;
+
+        const tabs = [
+          { id: 'extract_studio', label: t('tabs.extract_studio'), icon: 'neurology' },
+          { id: 'adjust_dimensions', label: t('tabs.adjust_dimensions'), icon: 'tune' },
+          { id: 'text_variations', label: t('tabs.text_variations'), icon: 'reorder' },
+          { id: 'grid_prompt', label: t('tabs.grid_prompt'), icon: 'grid_view' },
+          { id: 'prompt_llm', label: t('tabs.prompt_llm'), icon: 'smart_toy' },
+          { id: 'text_prompt', label: t('tabs.text_prompt'), icon: 'short_text' },
+          { id: 'text_json_prompt', label: t('tabs.text_json_prompt'), icon: 'data_object' },
+          { id: 'preset_library', label: t('tabs.preset_library'), icon: 'collections_bookmark' },
+          { id: 'style_sharing', label: t('tabs.style_sharing'), icon: 'share' },
+        ];
+
+        // Filter dimensions
+        const filteredDimensions = this.data.dimensions.filter(dim => {
+          const matchesQuery = !this.searchQuery || 
+            dim.name.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
+            dim.explanation.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+            dim.value.toLowerCase().includes(this.searchQuery.toLowerCase());
+          const matchesCat = this.activeCategoryFilter === 'all' || (dim.category && dim.category.toLowerCase() === this.activeCategoryFilter.toLowerCase());
+          return matchesQuery && matchesCat;
+        });
+
+        // Collect distinct categories for filtering
+        const categories = ['all', ...new Set(this.data.dimensions.map(d => d.category || 'General'))];
+
+        this.innerHTML = `
+          <div class="space-y-6">
+            
+            <!-- Global AI Preset Indicator & Quick Stats Bar -->
+            <div class="glass-panel rounded-2xl p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-orange-200/70">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-orange-100 border border-orange-200 flex items-center justify-center text-terracotta-600 font-bold shadow-inner">
+                  <span class="material-symbols-outlined text-[26px]">psychology</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="text-[11px] font-extrabold tracking-wider uppercase text-terracotta-700 bg-orange-100/90 px-2 py-0.5 rounded-md">Loaded Latent Space</span>
+                    <h2 class="text-base font-extrabold text-slate-900">${this.data.title}</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">${this.data.tag}</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
+                    <span>${this.data.dimensions.length} active spectrum dimensions</span>
+                    <span>•</span>
+                    <span class="truncate max-w-md italic text-slate-600">"${this.focusPromptModifier || 'Standard unconstrained extraction'}"</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Quick Action Toolbar -->
+              <div class="flex items-center gap-2.5 flex-wrap w-full md:w-auto justify-end">
+                <button type="button" id="btn-quick-copy-text" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-orange-50/70 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-700 transition-all shadow-2xs hover:border-terracotta-400">
+                  <span class="material-symbols-outlined text-[16px] text-terracotta-600">content_copy</span>
+                  <span>Copy Text Prompt</span>
+                </button>
+                <button type="button" id="btn-quick-share" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-orange-50/70 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-700 transition-all shadow-2xs hover:border-terracotta-400">
+                  <span class="material-symbols-outlined text-[16px] text-terracotta-600">share</span>
+                  <span>Share Style</span>
+                </button>
+                <button type="button" id="btn-open-studio-extract" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-terracotta-600 to-terracotta-500 hover:from-terracotta-700 hover:to-terracotta-600 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-500/20">
+                  <span class="material-symbols-outlined text-[16px]">neurology</span>
+                  <span>Extraction Studio</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tabbed Main Card Container -->
+            <div class="bg-white rounded-3xl shadow-xl shadow-orange-950/5 border border-slate-200/90 overflow-hidden">
+              
+              <!-- Tab Navigation Bar -->
+              <div class="bg-slate-50/90 border-b border-slate-200 px-3 py-2.5 overflow-x-auto">
+                <div role="tablist" aria-label="Studio views" class="flex items-center gap-1.5 min-w-max">
+                  ${tabs.map(tab => {
+                    const isActive = tab.id === activeTab;
+                    return `
+                      <button role="tab"
+                              id="tab-${tab.id}"
+                              aria-selected="${isActive ? 'true' : 'false'}"
+                              aria-controls="panel-${tab.id}"
+                              tabindex="${isActive ? '0' : '-1'}"
+                              data-tab-target="${tab.id}"
+                              class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-terracotta-500 ${
+                                isActive 
+                                  ? 'bg-gradient-to-r from-terracotta-600 to-terracotta-500 text-white shadow-md shadow-terracotta-600/20' 
+                                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+                              }">
+                        <span class="material-symbols-outlined text-[16px]">${tab.icon}</span>
+                        <span>${tab.label}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Main Content Body -->
+              <div class="p-6 sm:p-8">
+
+                <!-- 1. TAB: INPUT CONTEXT & EXTRACTION STUDIO -->
+                <div role="tabpanel" id="panel-extract_studio" aria-labelledby="tab-extract_studio" class="${activeTab === 'extract_studio' ? 'block' : 'hidden'} space-y-6">
+                  
+                  <div>
+                    <h3 class="text-lg font-bold text-slate-900">${t('headings.input_title')}</h3>
+                    <p class="text-xs text-slate-500 mt-1">${t('headings.input_subtitle')}</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Left: Input Area -->
+                    <div class="lg:col-span-7 space-y-4">
+                      
+                      <!-- Focus Modifier Input (Highlighted from README tip) -->
+                      <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-200/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                          <label for="focus-input" class="text-xs font-extrabold text-orange-950 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px] text-terracotta-600">center_focus_strong</span>
+                            <span>${t('headings.focus_label')}</span>
+                          </label>
+                          <span class="text-[10px] font-bold uppercase tracking-wider bg-orange-200/70 text-orange-900 px-2 py-0.5 rounded">README Pro-Tip</span>
+                        </div>
+                        <input type="text" id="focus-input" 
+                               value="${this.focusPromptModifier}" 
+                               placeholder="${t('headings.focus_hint')}"
+                               class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-orange-200 bg-white focus:ring-2 focus:ring-terracotta-500 focus:outline-none text-slate-800">
+                        <div class="flex items-center gap-2 flex-wrap pt-1">
+                          <span class="text-[10px] text-slate-500 font-medium">Quick chips:</span>
+                          <button type="button" class="focus-chip text-[10px] bg-white border border-orange-200 hover:border-terracotta-500 px-2 py-0.5 rounded-md text-orange-900 font-semibold" data-focus="Focus on the subtle wit, sharp irony, and dry British mockery of authority.">Humor & Satire</button>
+                          <button type="button" class="focus-chip text-[10px] bg-white border border-orange-200 hover:border-terracotta-500 px-2 py-0.5 rounded-md text-orange-900 font-semibold" data-focus="Focus on lighting direction, golden hour coastal glow, and brush impasto texture.">Art & Painting</button>
+                          <button type="button" class="focus-chip text-[10px] bg-white border border-orange-200 hover:border-terracotta-500 px-2 py-0.5 rounded-md text-orange-900 font-semibold" data-focus="Focus on bold graphic line weights, flat cel fills, and cartoon distortion.">Vector & Comic</button>
+                          <button type="button" class="focus-chip text-[10px] bg-white border border-orange-200 hover:border-terracotta-500 px-2 py-0.5 rounded-md text-orange-900 font-semibold" data-focus="Focus on cinematography, color grade LUT, volumetric smoke, and depth of field.">Photoshop & Cinema</button>
+                        </div>
+                      </div>
+
+                      <!-- Context Text Area -->
+                      <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                          <label for="context-input" class="text-xs font-bold text-slate-700">Source Context / Paragraph / Style Definition:</label>
+                          <span class="text-[11px] text-slate-400">Can also describe visual reference</span>
+                        </div>
+                        <textarea id="context-input" rows="7" 
+                                  placeholder="Paste any joke, literature chapter, artistic description, or stylistic passage here..." 
+                                  class="w-full font-mono text-xs p-4 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-terracotta-500 focus:outline-none bg-slate-50/50 leading-relaxed">${this.userContextInput}</textarea>
+                      </div>
+
+                      <!-- File Dropzone Simulation -->
+                      <div id="dropzone-area" class="border-2 border-dashed border-slate-200 hover:border-terracotta-400 rounded-2xl p-5 text-center transition-colors bg-slate-50/40 cursor-pointer">
+                        <span class="material-symbols-outlined text-[32px] text-slate-400">upload_file</span>
+                        <p class="text-xs font-bold text-slate-700 mt-1">Drag & Drop Image reference or text file here</p>
+                        <p class="text-[11px] text-slate-400">Supports PNG, JPG, or TXT file to extract style aesthetics</p>
+                      </div>
+
+                      <!-- One-Click Extraction Action Button -->
+                      <button type="button" id="btn-run-extraction" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-terracotta-600 via-orange-500 to-terracotta-600 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 hover:scale-[1.008] transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">${this.isExtracting ? 'hourglass_top' : 'neurology'}</span>
+                        <span>${this.isExtracting ? t('buttons.extracting') : t('buttons.extract')}</span>
+                      </button>
+
+                    </div>
+
+                    <!-- Right: Live Pipeline Visualizer -->
+                    <div class="lg:col-span-5 space-y-4">
+                      <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 border border-slate-800 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                          <span class="text-xs font-bold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Latent Extraction Engine
+                          </span>
+                          <span class="text-[11px] font-mono text-slate-400">LLM Vector Space</span>
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1">
+                            <div class="text-[11px] font-bold text-slate-300">Phase 1: Semantic Decomposition</div>
+                            <p class="text-[11px] text-slate-400 leading-normal">Parsing stylistic features, polar spectrum opposites, and contextual importance ratings.</p>
+                          </div>
+                          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1">
+                            <div class="text-[11px] font-bold text-slate-300">Phase 2: 11-Step Discrete Quantization</div>
+                            <p class="text-[11px] text-slate-400 leading-normal">Mapping features along continuous spectrum (0 = Min, 5 = Active Mid, 10 = Extreme).</p>
+                          </div>
+                          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1">
+                            <div class="text-[11px] font-bold text-slate-300">Phase 3: Multi-Modal Prompt Synthesis</div>
+                            <p class="text-[11px] text-slate-400 leading-normal">Compiling directly into natural language style payloads and structured JSON vectors.</p>
+                          </div>
+                        </div>
+
+                        <!-- Current Vector Summary -->
+                        <div class="pt-2 border-t border-slate-800">
+                          <div class="text-[11px] font-bold text-slate-400 mb-2">Live Parameter Distribution:</div>
+                          <div class="space-y-1.5 font-mono text-[10px]">
+                            ${this.data.dimensions.slice(0, 4).map(d => `
+                              <div class="flex justify-between items-center text-slate-300">
+                                <span class="truncate max-w-[50%]">${d.name}</span>
+                                <div class="flex items-center gap-2">
+                                  <div class="w-16 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                                    <div class="bg-terracotta-500 h-full rounded-full" style="width: ${d.importance}%"></div>
+                                  </div>
+                                  <span class="text-terracotta-400 font-bold">${d.importance}%</span>
+                                </div>
+                              </div>
+                            `).join('')}
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+
+                <!-- 2. TAB: ADJUST DIMENSIONS (Core interactive sliders) -->
+                <div role="tabpanel" id="panel-adjust_dimensions" aria-labelledby="tab-adjust_dimensions" class="${activeTab === 'adjust_dimensions' ? 'block' : 'hidden'} space-y-6">
+                  
+                  <!-- Filter & Search Controls -->
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-2 border-b border-slate-100">
+                    <div>
+                      <h3 class="text-lg font-bold text-slate-900">${t('headings.dimensions_title')}</h3>
+                      <p class="text-xs text-slate-500">${t('headings.dimensions_subtitle')}</p>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                      <!-- Category filter chips -->
+                      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                        ${categories.map(cat => `
+                          <button type="button" 
+                                  data-filter-category="${cat}"
+                                  class="px-2.5 py-1 rounded-lg text-xs font-bold capitalize transition-colors ${
+                                    this.activeCategoryFilter === cat 
+                                      ? 'bg-white text-terracotta-700 shadow-2xs' 
+                                      : 'text-slate-600 hover:text-slate-900'
+                                  }">
+                            ${cat}
+                          </button>
+                        `).join('')}
+                      </div>
+
+                      <!-- Search Input -->
+                      <div class="relative">
+                        <span class="material-symbols-outlined absolute left-2.5 top-2 text-[16px] text-slate-400">search</span>
+                        <input type="text" id="dimension-search" 
+                               value="${this.searchQuery}" 
+                               placeholder="${t('headings.search_placeholder')}" 
+                               class="pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-terracotta-500 focus:outline-none w-48 sm:w-56">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Dimension Cards Grid -->
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    ${filteredDimensions.length === 0 ? `
+                      <div class="col-span-2 py-12 text-center text-slate-400 text-xs font-medium">
+                        No dimensions match your current filter or search criteria.
+                      </div>
+                    ` : filteredDimensions.map((dim) => {
+                      const origIndex = this.data.dimensions.findIndex(d => d.name === dim.name);
+                      const currentValIdx = Math.max(0, dim.values.indexOf(dim.value));
+                      const isRadioSelected = this.selectedVariationIndex === origIndex;
+                      
+                      // Calculate heat color indicator for importance
+                      const heatColor = dim.importance > 85 ? 'text-red-600 bg-red-50 border-red-200' :
+                                        dim.importance > 70 ? 'text-orange-600 bg-orange-50 border-orange-200' :
+                                        'text-amber-600 bg-amber-50 border-amber-200';
+
+                      return `
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs hover:border-orange-300 hover:shadow-md transition-all space-y-3 relative group">
+                          
+                          <!-- Top Row: Radio selector for variations & Importance Badge -->
+                          <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-2.5">
+                              <input type="radio" 
+                                     id="radio-dim-${origIndex}" 
+                                     name="selected-dimension-variation" 
+                                     value="${origIndex}" 
+                                     ${isRadioSelected ? 'checked' : ''}
+                                     class="mt-1 w-4 h-4 text-terracotta-600 focus:ring-terracotta-500 focus:ring-2 cursor-pointer"
+                                     aria-label="Select ${dim.name} for Variations">
+                              <div>
+                                <label for="radio-dim-${origIndex}" class="text-sm font-extrabold text-slate-900 cursor-pointer hover:text-terracotta-600 transition-colors flex items-center gap-1.5">
+                                  <span>${dim.name}</span>
+                                  ${isRadioSelected ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-teal-50 text-tealbrand-700 border border-teal-200">Active Variation</span>' : ''}
+                                </label>
+                                <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">${dim.category || 'General'}</span>
+                              </div>
+                            </div>
+
+                            <!-- Importance badge with edit input -->
+                            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${heatColor}">
+                              <span class="text-[10px] font-semibold">${t('labels.importance')}</span>
+                              <input type="number" 
+                                     min="1" max="100" 
+                                     value="${dim.importance}" 
+                                     data-dim-index="${origIndex}"
+                                     class="dim-importance-input w-11 bg-transparent text-xs font-black text-center focus:outline-none focus:ring-1 focus:ring-terracotta-500 rounded">
+                              <span class="text-[10px] opacity-60">/100</span>
+                            </div>
+                          </div>
+
+                          <!-- Description / Explanation -->
+                          <p class="text-xs text-slate-600 leading-normal">${dim.explanation}</p>
+
+                          <!-- Slider Spectrum (11 discrete steps) -->
+                          <div class="space-y-1.5 pt-1">
+                            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                              <span class="truncate max-w-[35%] text-slate-400">${dim.values[0]}</span>
+                              <span class="px-2.5 py-0.5 rounded-lg bg-orange-100/90 text-terracotta-700 font-extrabold border border-orange-200 text-xs shadow-2xs">
+                                ${dim.value}
+                              </span>
+                              <span class="truncate max-w-[35%] text-right text-slate-400">${dim.values[dim.values.length - 1]}</span>
+                            </div>
+
+                            <label for="slider-${origIndex}" class="sr-only">Adjust spectrum value for ${dim.name}</label>
+                            <input type="range" 
+                                   id="slider-${origIndex}"
+                                   min="0" 
+                                   max="${dim.values.length - 1}" 
+                                   value="${currentValIdx >= 0 ? currentValIdx : 5}" 
+                                   step="1"
+                                   data-dimension-index="${origIndex}"
+                                   class="dimension-slider w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+
+                            <div class="flex justify-between px-1 text-[9px] text-slate-400 font-mono">
+                              <span>0 (Polar Min)</span>
+                              <span>5 (Default Center)</span>
+                              <span>10 (Extreme Max)</span>
+                            </div>
+                          </div>
+
+                          <!-- Example excerpt / Quote bubble from README -->
+                          ${dim.example_value ? `
+                            <div class="bg-slate-50 rounded-xl p-2.5 text-[11px] text-slate-600 border border-slate-100 flex items-start gap-2">
+                              <span class="material-symbols-outlined text-[14px] text-terracotta-500 mt-0.5">format_quote</span>
+                              <span class="italic text-slate-700">${dim.example_value}</span>
+                            </div>
+                          ` : ''}
+
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                </div>
+
+                <!-- 3. TAB: TEXT VARIATIONS (11x Spectrum Generator & Test Sentence) -->
+                <div role="tabpanel" id="panel-text_variations" aria-labelledby="tab-text_variations" class="${activeTab === 'text_variations' ? 'block' : 'hidden'} space-y-6">
+                  
+                  ${(() => {
+                    const selectedDim = this.data.dimensions[this.selectedVariationIndex] || this.data.dimensions[0];
+                    return `
+                      <div class="flex items-start justify-between flex-wrap gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-terracotta-600 uppercase tracking-wider">Active Dimension Spectrum:</span>
+                            <h3 class="text-lg font-black text-slate-900">${selectedDim.name}</h3>
+                            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-900">Current: ${selectedDim.value}</span>
+                          </div>
+                          <p class="text-xs text-slate-500 mt-1">${selectedDim.explanation}</p>
+                        </div>
+                        <button type="button" class="btn-copy-code inline-flex items-center gap-2 px-4 py-2 bg-terracotta-600 text-white rounded-xl text-xs font-bold hover:bg-terracotta-700 transition-colors shadow-sm">
+                          <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                          <span>${t('buttons.copy')}</span>
+                        </button>
+                      </div>
+
+                      <!-- Test Sentence Transformer Playground -->
+                      <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-200/90 space-y-3">
+                        <label for="test-sentence-input" class="text-xs font-extrabold text-orange-950 flex items-center gap-1.5">
+                          <span class="material-symbols-outlined text-[16px] text-terracotta-600">psychology_alt</span>
+                          <span>${t('labels.sample_test_sentence')}</span>
+                        </label>
+                        <div class="flex gap-2">
+                          <input type="text" id="test-sentence-input" 
+                                 value="${this.testSentenceInput}" 
+                                 class="flex-1 text-xs font-medium px-3.5 py-2.5 rounded-xl border border-orange-200 bg-white focus:ring-2 focus:ring-terracotta-500 focus:outline-none">
+                          <button type="button" id="btn-update-test-sentence" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
+                            ${t('buttons.test_variation')}
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- 11-Row Table with Live Transformed Expressions -->
+                      <div class="overflow-hidden border border-slate-200 rounded-2xl shadow-sm">
+                        <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                          <thead class="bg-slate-50 text-slate-700 font-extrabold uppercase tracking-wider text-[11px]">
+                            <tr>
+                              <th scope="col" class="py-3 px-4 w-16">Step</th>
+                              <th scope="col" class="py-3 px-4 w-52">Semantic Spectrum Level</th>
+                              <th scope="col" class="py-3 px-4">Applied Transformation / Preview</th>
+                              <th scope="col" class="py-3 px-4 w-28 text-right">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-slate-100 bg-white">
+                            ${selectedDim.values.map((val, idx) => {
+                              const isCurrent = val === selectedDim.value;
+                              return `
+                                <tr class="${isCurrent ? 'bg-orange-50/90 font-semibold' : 'hover:bg-slate-50/80'} transition-colors">
+                                  <td class="py-3.5 px-4 font-mono text-slate-400">#${idx + 1}</td>
+                                  <td class="py-3.5 px-4">
+                                    <div class="flex items-center gap-2">
+                                      <span class="font-bold ${isCurrent ? 'text-terracotta-700 font-black' : 'text-slate-800'}">${val}</span>
+                                      ${isCurrent ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-orange-200 text-orange-900">Current</span>' : ''}
+                                    </div>
+                                  </td>
+                                  <td class="py-3.5 px-4 text-slate-600 font-mono text-[11px]">
+                                    "${this.testSentenceInput}" — [Shifted by ${val}]
+                                  </td>
+                                  <td class="py-3.5 px-4 text-right">
+                                    <button type="button" 
+                                            data-set-spectrum-val="${val}" 
+                                            class="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-terracotta-500 hover:text-terracotta-600 text-[11px] font-bold bg-white transition-colors">
+                                      Set Active
+                                    </button>
+                                  </td>
+                                </tr>
+                              `;
+                            }).join('')}
+                          </tbody>
+                        </table>
+                      </div>
+                    `;
+                  })()}
+
+                </div>
+
+                <!-- 4. TAB: 3x3 MATRIX GRID GENERATOR -->
+                <div role="tabpanel" id="panel-grid_prompt" aria-labelledby="tab-grid_prompt" class="${activeTab === 'grid_prompt' ? 'block' : 'hidden'} space-y-6">
+                  
+                  <div class="flex items-start justify-between flex-wrap gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                      <h3 class="text-lg font-bold text-slate-900">${t('headings.grid_title')}</h3>
+                      <p class="text-xs text-slate-500">${t('headings.grid_subtitle')}</p>
+                    </div>
+                    <button type="button" class="btn-copy-code inline-flex items-center gap-2 px-4 py-2 bg-terracotta-600 text-white rounded-xl text-xs font-bold hover:bg-terracotta-700 transition-colors shadow-sm">
+                      <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                      <span>${t('buttons.copy')}</span>
+                    </button>
+                  </div>
+
+                  <!-- Axis Configuration Selectors -->
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">X-Axis Latent Spectrum (Rows):</label>
+                      <select id="grid-axis-x" class="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-300 bg-white">
+                        ${this.data.dimensions.map((d, i) => `
+                          <option value="${i}" ${i === 0 ? 'selected' : ''}>${d.name} (${d.values[0]} → ${d.values[d.values.length-1]})</option>
+                        `).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Y-Axis Latent Spectrum (Columns):</label>
+                      <select id="grid-axis-y" class="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-300 bg-white">
+                        ${this.data.dimensions.map((d, i) => `
+                          <option value="${i}" ${i === 1 ? 'selected' : ''}>${d.name} (${d.values[0]} → ${d.values[d.values.length-1]})</option>
+                        `).join('')}
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- 3x3 Visual Matrix Display -->
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(cell => {
+                      const row = Math.floor((cell - 1) / 3);
+                      const col = (cell - 1) % 3;
+                      const dimX = this.data.dimensions[0];
+                      const dimY = this.data.dimensions[1] || this.data.dimensions[0];
+                      const stepX = dimX ? dimX.values[col * 4] || dimX.values[0] : 'Low';
+                      const stepY = dimY ? dimY.values[row * 4] || dimY.values[0] : 'Low';
+
+                      return `
+                        <div class="p-4 rounded-2xl border border-slate-200/90 bg-white hover:border-terracotta-400 hover:shadow-md transition-all space-y-2 group">
+                          <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black uppercase text-terracotta-600 bg-orange-50 px-2 py-0.5 rounded">Cell [${row + 1}, ${col + 1}]</span>
+                            <span class="text-[10px] font-mono text-slate-400">#${cell}</span>
+                          </div>
+                          <div class="space-y-1 text-xs">
+                            <div class="text-slate-800 font-bold flex items-center gap-1">
+                              <span class="text-slate-400 font-normal">X:</span>
+                              <span class="truncate">${stepX}</span>
+                            </div>
+                            <div class="text-slate-600 flex items-center gap-1 text-[11px]">
+                              <span class="text-slate-400 font-normal">Y:</span>
+                              <span class="truncate">${stepY}</span>
+                            </div>
+                          </div>
+                          <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 italic font-mono truncate">
+                            prompt: --v 6.0 --ar 16:9 ${dimX.name}:"${stepX}"
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                </div>
+
+                <!-- 5. TAB: PROMPT FOR LLM -->
+                <div role="tabpanel" id="panel-prompt_llm" aria-labelledby="tab-prompt_llm" class="${activeTab === 'prompt_llm' ? 'block' : 'hidden'} space-y-6">
+                  
+                  <div class="flex items-start justify-between flex-wrap gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                      <h3 class="text-lg font-bold text-slate-900">LLM Semantic Analysis Prompt Generator</h3>
+                      <p class="text-xs text-slate-500">Copy this meta-prompt into Claude, GPT-4o, or Gemini to extract 20 latent dimensions from your reference materials.</p>
+                    </div>
+                    <button type="button" class="btn-copy-code inline-flex items-center gap-2 px-4 py-2 bg-terracotta-600 text-white rounded-xl text-xs font-bold hover:bg-terracotta-700 transition-colors shadow-sm">
+                      <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                      <span>${t('buttons.copy')}</span>
+                    </button>
+                  </div>
+
+                  <div class="bg-slate-900 text-slate-100 rounded-2xl p-6 font-mono text-xs leading-relaxed overflow-x-auto shadow-inner border border-slate-800">
+                    <pre class="whitespace-pre-wrap">${this.generateSystemMetaPrompt()}</pre>
+                  </div>
+
+                </div>
+
+                <!-- 6. TAB: TEXT PROMPT VIEW -->
+                <div role="tabpanel" id="panel-text_prompt" aria-labelledby="tab-text_prompt" class="${activeTab === 'text_prompt' ? 'block' : 'hidden'} space-y-6">
+                  
+                  <div class="flex items-start justify-between flex-wrap gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                      <h3 class="text-lg font-bold text-slate-900">Extracted Flat Natural Language Prompt</h3>
+                      <p class="text-xs text-slate-500">Concatenated natural language style parameters ready to append directly to generative image or text prompts.</p>
+                    </div>
+                    <button type="button" class="btn-copy-code inline-flex items-center gap-2 px-4 py-2 bg-terracotta-600 text-white rounded-xl text-xs font-bold hover:bg-terracotta-700 transition-colors shadow-sm">
+                      <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                      <span>${t('buttons.copy')}</span>
+                    </button>
+                  </div>
+
+                  <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 text-slate-800 text-sm leading-relaxed font-mono">
+                    ${this.generateTextPrompt()}
+                  </div>
+
+                </div>
+
+                <!-- 7. TAB: TEXT / JSON PROMPT VIEW -->
+                <div role="tabpanel" id="panel-text_json_prompt" aria-labelledby="tab-text_json_prompt" class="${activeTab === 'text_json_prompt' ? 'block' : 'hidden'} space-y-6">
+                  
+                  <div class="flex items-start justify-between flex-wrap gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                      <h3 class="text-lg font-bold text-slate-900">Structured JSON Latent Specification</h3>
+                      <p class="text-xs text-slate-500">Full latent vector schema with complete 11-step spectrums, category tags, and weights.</p>
+                    </div>
+                    <button type="button" class="btn-copy-code inline-flex items-center gap-2 px-4 py-2 bg-terracotta-600 text-white rounded-xl text-xs font-bold hover:bg-terracotta-700 transition-colors shadow-sm">
+                      <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                      <span>${t('buttons.copy')}</span>
+                    </button>
+                  </div>
+
+                  <div class="bg-slate-900 text-emerald-400 p-6 rounded-2xl font-mono text-xs leading-relaxed overflow-x-auto border border-slate-800 shadow-inner">
+                    <pre class="whitespace-pre-wrap">${this.generateJsonPrompt()}</pre>
+                  </div>
+
+                </div>
+
+                <!-- 8. TAB: PRESET LIBRARY & EXAMPLES -->
+                <div role="tabpanel" id="panel-preset_library" aria-labelledby="tab-preset_library" class="${activeTab === 'preset_library' ? 'block' : 'hidden'} space-y-6">
+                  
+                  <div>
+                    <h3 class="text-lg font-bold text-slate-900">Curated Latent Style Profiles</h3>
+                    <p class="text-xs text-slate-500 mt-1">One-click style templates from the official repository showcasing diverse creative domains.</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${Object.entries(PRESETS).map(([key, item]) => `
+                      <div class="border border-slate-200/90 rounded-2xl p-5 hover:border-orange-300 hover:shadow-md transition-all bg-white flex flex-col justify-between gap-4">
+                        <div class="space-y-2">
+                          <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-900">${item.tag}</span>
+                            <span class="text-[11px] font-semibold text-slate-400">${item.dimensions.length} Dimensions</span>
+                          </div>
+                          <h4 class="text-sm font-extrabold text-slate-900">${item.title}</h4>
+                          <p class="text-xs text-slate-500 leading-normal">${item.description}</p>
+                          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-[11px] text-slate-600 italic">
+                            "${item.focus}"
+                          </div>
+                        </div>
+
+                        <button type="button" 
+                                data-load-preset="${key}" 
+                                class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-slate-900 hover:bg-terracotta-600 text-white text-xs font-bold rounded-xl transition-colors">
+                          <span class="material-symbols-outlined text-[16px]">folder_open</span>
+                          <span>${t('buttons.load_preset')}</span>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                </div>
+
+                <!-- 9. TAB: STYLE SHARING & JSON STUDIO -->
+                <div role="tabpanel" id="panel-style_sharing" aria-labelledby="tab-style_sharing" class="${activeTab === 'style_sharing' ? 'block' : 'hidden'} space-y-6">
+                  
+                  <div class="flex items-start justify-between flex-wrap gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                      <h3 class="text-lg font-bold text-slate-900">Style Sharing & JSON Import/Export</h3>
+                      <p class="text-xs text-slate-500">Easily export your modified latent dimension payload or import any colleague's JSON configuration.</p>
+                    </div>
+                  </div>
+
+                  <!-- Share Link Copy Box -->
+                  <div class="p-5 rounded-2xl bg-orange-50/70 border border-orange-200/90 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold text-orange-950 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px] text-terracotta-600">share</span>
+                        <span>Shareable Summary Payload</span>
+                      </span>
+                      <button type="button" id="btn-copy-share-snippet" class="px-3 py-1 bg-terracotta-600 hover:bg-terracotta-700 text-white rounded-lg text-xs font-bold transition-colors">
+                        ${t('buttons.copy')}
+                      </button>
+                    </div>
+                    <textarea readonly rows="5" class="w-full font-mono text-xs p-3 rounded-xl border border-orange-200 bg-white text-slate-800 leading-relaxed">${this.generateShareMessage()}</textarea>
+                  </div>
+
+                  <!-- JSON Import / Export Drawer -->
+                  <div class="space-y-3">
+                    <label for="json-editor-textarea" class="block text-xs font-bold text-slate-700">Raw JSON Latent Specification (Live Editable):</label>
+                    <textarea id="json-editor-textarea" rows="8" class="w-full font-mono text-xs p-4 rounded-xl border border-slate-200 focus:ring-2 focus:ring-terracotta-500 focus:outline-none bg-slate-50 leading-relaxed">${this.generateJsonPrompt()}</textarea>
+                    
+                    <div class="flex justify-end gap-2.5">
+                      <button type="button" id="btn-reset-preset" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-100 transition-colors">
+                        ${t('buttons.reset')}
+                      </button>
+                      <button type="button" id="btn-apply-json-editor" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors">
+                        Parse & Load JSON
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        `;
+      }
+
+      bindEvents() {
+        // Tab switching
+        this.addEventListener('click', (e) => {
+          const tabBtn = e.target.closest('[data-tab-target]');
+          if (tabBtn) {
+            const targetId = tabBtn.getAttribute('data-tab-target');
+            this.activeTab = targetId;
+            this.render();
+            const newActiveBtn = this.querySelector(`#tab-${targetId}`);
+            if (newActiveBtn) newActiveBtn.focus();
+            this.announceA11y(`Active tab: ${tabBtn.textContent.trim()}`);
+          }
+
+          // Preset loading
+          const presetBtn = e.target.closest('[data-load-preset]');
+          if (presetBtn) {
+            const key = presetBtn.getAttribute('data-load-preset');
+            this.loadPreset(key);
+            this.activeTab = 'adjust_dimensions';
+            this.render();
+          }
+
+          // Focus quick chip buttons
+          const focusChip = e.target.closest('.focus-chip');
+          if (focusChip) {
+            const val = focusChip.getAttribute('data-focus');
+            this.focusPromptModifier = val;
+            const input = this.querySelector('#focus-input');
+            if (input) input.value = val;
+            this.showToast('Updated prompt modifier focus');
+          }
+
+          // Run extraction simulation button
+          if (e.target.closest('#btn-run-extraction')) {
+            this.isExtracting = true;
+            this.render();
+            this.showToast('Extracting 20 latent dimensions with LLM...');
+            setTimeout(() => {
+              this.isExtracting = false;
+              this.activeTab = 'adjust_dimensions';
+              this.render();
+              this.showToast('Extraction complete! Latent space ready for adjustment.');
+            }, 1200);
+          }
+
+          // Header quick shortcut buttons
+          if (e.target.closest('#btn-open-studio-extract')) {
+            this.activeTab = 'extract_studio';
+            this.render();
+          }
+          if (e.target.closest('#btn-quick-copy-text')) {
+            navigator.clipboard.writeText(this.generateTextPrompt()).then(() => {
+              this.showToast('Text prompt copied to clipboard!');
+            });
+          }
+          if (e.target.closest('#btn-quick-share')) {
+            navigator.clipboard.writeText(this.generateShareMessage()).then(() => {
+              this.showToast('Shareable style link copied!');
+            });
+          }
+
+          // Copy code / clipboard buttons
+          const copyBtn = e.target.closest('.btn-copy-code');
+          if (copyBtn) {
+            let textToCopy = '';
+            if (this.activeTab === 'prompt_llm') textToCopy = this.generateSystemMetaPrompt();
+            else if (this.activeTab === 'text_prompt') textToCopy = this.generateTextPrompt();
+            else if (this.activeTab === 'text_json_prompt') textToCopy = this.generateJsonPrompt();
+            else textToCopy = this.generateJsonPrompt();
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+              this.showToast('Copied payload to clipboard!');
+            });
+          }
+
+          // Share snippet copy
+          if (e.target.closest('#btn-copy-share-snippet')) {
+            navigator.clipboard.writeText(this.generateShareMessage()).then(() => {
+              this.showToast('Share message copied to clipboard!');
+            });
+          }
+
+          // Category filter buttons
+          const filterBtn = e.target.closest('[data-filter-category]');
+          if (filterBtn) {
+            this.activeCategoryFilter = filterBtn.getAttribute('data-filter-category');
+            this.render();
+          }
+
+          // Set active spectrum value directly from 11-step table
+          const setSpectrumBtn = e.target.closest('[data-set-spectrum-val]');
+          if (setSpectrumBtn) {
+            const val = setSpectrumBtn.getAttribute('data-set-spectrum-val');
+            const dim = this.data.dimensions[this.selectedVariationIndex];
+            if (dim) {
+              dim.value = val;
+              this.render();
+              this.showToast(`Set ${dim.name} to "${val}"`);
+            }
+          }
+
+          // Update test sentence
+          if (e.target.closest('#btn-update-test-sentence')) {
+            const input = this.querySelector('#test-sentence-input');
+            if (input) {
+              this.testSentenceInput = input.value;
+              this.render();
+              this.showToast('Updated variation preview context');
+            }
+          }
+
+          // Reset preset button
+          if (e.target.closest('#btn-reset-preset')) {
+            this.loadPreset('cleese');
+          }
+
+          // Parse and apply JSON editor
+          if (e.target.closest('#btn-apply-json-editor')) {
+            const textarea = this.querySelector('#json-editor-textarea');
+            try {
+              const parsed = JSON.parse(textarea.value);
+              if (parsed.latent_dimensions) this.data.dimensions = parsed.latent_dimensions;
+              else if (Array.isArray(parsed)) this.data.dimensions = parsed;
+              if (parsed.style_title) this.data.title = parsed.style_title;
+              if (parsed.tag) this.data.tag = parsed.tag;
+              this.render();
+              this.showToast('Successfully applied custom JSON data!');
+            } catch (err) {
+              alert('JSON syntax error: ' + err.message);
+            }
+          }
+        });
+
+        // Range slider input adjustments
+        this.addEventListener('input', (e) => {
+          if (e.target.classList.contains('dimension-slider')) {
+            const dimIndex = parseInt(e.target.getAttribute('data-dimension-index'), 10);
+            const valIndex = parseInt(e.target.value, 10);
+            const dim = this.data.dimensions[dimIndex];
+            if (dim && dim.values[valIndex]) {
+              dim.value = dim.values[valIndex];
+              const tagEl = e.target.parentElement.querySelector('.text-terracotta-700');
+              if (tagEl) tagEl.textContent = dim.value;
+              this.announceA11y(`${dim.name} set to ${dim.value}`);
+            }
+          }
+
+          // Search input
+          if (e.target.id === 'dimension-search') {
+            this.searchQuery = e.target.value;
+            this.render();
+            const searchInput = this.querySelector('#dimension-search');
+            if (searchInput) {
+              searchInput.focus();
+              searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+            }
+          }
+
+          // Focus modifier text input
+          if (e.target.id === 'focus-input') {
+            this.focusPromptModifier = e.target.value;
+          }
+
+          // Context textarea
+          if (e.target.id === 'context-input') {
+            this.userContextInput = e.target.value;
+          }
+        });
+
+        // Importance direct number input change
+        this.addEventListener('change', (e) => {
+          if (e.target.classList.contains('dim-importance-input')) {
+            const dimIndex = parseInt(e.target.getAttribute('data-dim-index'), 10);
+            const val = Math.max(1, Math.min(100, parseInt(e.target.value, 10) || 50));
+            if (this.data.dimensions[dimIndex]) {
+              this.data.dimensions[dimIndex].importance = val;
+              this.render();
+              this.showToast(`Updated importance for ${this.data.dimensions[dimIndex].name}`);
+            }
+          }
+
+          // Radio selection for variations
+          if (e.target.name === 'selected-dimension-variation') {
+            this.selectedVariationIndex = parseInt(e.target.value, 10);
+            const dim = this.data.dimensions[this.selectedVariationIndex];
+            if (dim) this.showToast(`Selected "${dim.name}" for variations`);
+          }
+        });
+
+        // Accessible Keyboard Navigation for Tabs
+        this.addEventListener('keydown', (e) => {
+          const tabBtn = e.target.closest('[role="tab"]');
+          if (!tabBtn) return;
+
+          const tabs = Array.from(this.querySelectorAll('[role="tab"]'));
+          const index = tabs.indexOf(tabBtn);
+
+          let nextIndex = null;
+          if (e.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIndex = 0;
+          else if (e.key === 'End') nextIndex = tabs.length - 1;
+
+          if (nextIndex !== null) {
+            e.preventDefault();
+            tabs[nextIndex].click();
+            tabs[nextIndex].focus();
+          }
+        });
+      }
+    }
+
+    // Register Web Component
+    customElements.define('latent-dimension-app', LatentDimensionApp);
+
+    // Global Initialization & Language Binding
+    document.addEventListener('DOMContentLoaded', () => {
+      const appEl = document.querySelector('latent-dimension-app');
+      const langSelect = document.getElementById('language-select');
+      
+      if (langSelect && appEl) {
+        langSelect.addEventListener('change', (e) => {
+          const lang = e.target.value;
+          appEl.setLanguage(lang);
+          
+          const taglineEl = document.querySelector('[data-i18n="tagline"]');
+          const bannerEl = document.getElementById('banner-text');
+          if (taglineEl && I18N_DATA[lang]) taglineEl.textContent = I18N_DATA[lang].tagline;
+          if (bannerEl && I18N_DATA[lang]) bannerEl.textContent = I18N_DATA[lang].banner;
+        });
+      }
+
+      // Quick-load presets in sub-banner
+      const quickCleese = document.getElementById('quick-load-cleese');
+      const quickSkagen = document.getElementById('quick-load-skagen');
+      const quickCartoon = document.getElementById('quick-load-cartoon');
+
+      if (quickCleese && appEl) quickCleese.addEventListener('click', () => appEl.loadPreset('cleese'));
+      if (quickSkagen && appEl) quickSkagen.addEventListener('click', () => appEl.loadPreset('skagen'));
+      if (quickCartoon && appEl) quickCartoon.addEventListener('click', () => appEl.loadPreset('cartoon'));
+
+      // Contrast mode toggle
+      const contrastBtn = document.getElementById('contrast-toggle-btn');
+      if (contrastBtn) {
+        contrastBtn.addEventListener('click', () => {
+          const isHigh = document.documentElement.classList.toggle('contrast-more');
+          contrastBtn.setAttribute('aria-pressed', isHigh ? 'true' : 'false');
+          contrastBtn.classList.toggle('bg-slate-900', isHigh);
+          contrastBtn.classList.toggle('text-white', isHigh);
+          if (appEl) appEl.showToast(isHigh ? 'High contrast enabled' : 'Normal contrast restored');
+        });
+      }
+    });
+  </script>
+</body></html>

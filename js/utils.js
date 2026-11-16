@@ -1,120 +1,108 @@
 /**
- * Escapes underscores in markdown strings to prevent unintended formatting
- * @param {string} str - The string to escape
- * @returns {string} The escaped string
+ * Small helpers shared by the components.
+ *
+ * Everything here is safe to import in Node: DOM and browser APIs are only
+ * touched inside functions that components call after mounting.
  */
-function escapeMarkdown(str) {
-  return str.replace(/_/g, "\\_");
-}
 
 /**
- * Displays a temporary toast notification message
- * @param {string} msgText - The message to display
+ * Escapes text for interpolation into an HTML template string.
+ * Used for every value that comes from user or preset JSON.
  */
-function toast(msgText) {
-  const msg = document.createElement("div");
-  msg.textContent = msgText;
-  msg.className =
-    "fixed bottom-4 left-1/2 -translate-x-1/2 bg-black/80 text-white px-4 py-1 rounded";
-  document.body.appendChild(msg);
-  setTimeout(() => msg.remove(), 1500);
+export function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
-/**
- * Copies content from an element to clipboard and shows toast notification
- * @param {HTMLElement} element - The element containing text to copy
- * @param {string} message - Success message to display
- */
-function copyToClipboard(element, message) {
-  element.select();
-  document.execCommand("copy");
-  toast(message);
+export function clamp(value, min, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return min;
+  return Math.min(max, Math.max(min, n));
 }
 
-/**
- * Validates dimension data structure
- * @param {Object} data - Data to validate
- * @returns {boolean} True if valid
- */
-function validateDimensionData(data) {
-  if (!data || typeof data !== "object") {
-    return false;
-  }
-
-  if (!Array.isArray(data.latent_dimensions)) {
-    return false;
-  }
-
-  // Check each dimension has required fields (minimal validation for shared URLs)
-  return data.latent_dimensions.every(
-    (dim) =>
-      dim.name &&
-      dim.value !== undefined &&
-      dim.importance !== undefined,
-  );
-}
-
-/**
- * Creates a simplified dimension object with only essential fields
- * @param {Object} dimension - The full dimension object
- * @param {string} dimension.name - Dimension name
- * @param {string} dimension.explanation - Dimension explanation
- * @param {string} dimension.value - Current dimension value
- * @param {number} dimension.importance - Importance rating (1-100)
- * @returns {Object} Simplified dimension object
- */
-function createSimplifiedDimension(dimension) {
-  return {
-    name: dimension.name,
-    explanation: dimension.explanation,
-    value: dimension.value,
-    importance: dimension.importance,
+export function debounce(fn, wait = 150) {
+  let timer = null;
+  return function debounced(...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), wait);
   };
 }
 
-/**
- * Gets the currently selected dimension from radio buttons
- * @param {Array<Object>} dimensions - Array of dimension objects
- * @returns {Object} Object containing selected dimension data
- * @returns {string} returns.propertyName - Name of selected property
- * @returns {string} returns.escapedName - Markdown-escaped name
- * @returns {Object} returns.varyingParam - The selected dimension object
- * @returns {Array<Object>} returns.fixedParams - All other dimensions
- */
-function getSelectedDimension(dimensions) {
-  const selectedElement = document.querySelector(
-    '[name="variation"][type="radio"]:checked',
-  );
-  const propertyName = selectedElement
-    ? selectedElement.value
-    : dimensions[0].name;
-  return {
-    propertyName,
-    escapedName: escapeMarkdown(propertyName),
-    varyingParam: dimensions.find((d) => d.name === propertyName),
-    fixedParams: dimensions.filter((d) => d.name !== propertyName),
-  };
+/** A filename-safe, readable slug. Keeps unicode letters. */
+export function slugify(value) {
+  return String(value ?? "latent-space")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60) || "latent-space";
 }
 
 /**
- * Helper function for copying prompt content by textarea ID
- * @param {string} textareaId - The ID of the textarea element
- * @param {string} message - Success message to display
+ * Copies text to the clipboard. Returns true on success.
+ * Falls back to a temporary textarea when the async Clipboard API is missing
+ * or denied (older Safari, non-secure origins such as a plain http server).
  */
-function copyPromptById(textareaId, message) {
-  const el = document.getElementById(textareaId);
-  if (!el) return;
-  el.select();
+export async function copyText(text) {
+  if (typeof text !== "string" || text.length === 0) return false;
+
   try {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(el.value).then(() => {
-        toast(message);
-      });
-    } else {
-      document.execCommand("copy");
-      toast(message);
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
     }
-  } catch (e) {
-    toast("❌ Could not copy");
+  } catch {
+    /* fall through to the legacy path */
+  }
+
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
   }
 }
+
+/** Triggers a download of `text` as `filename`. */
+export function downloadText(filename, text, type = "application/json") {
+  const blob = new Blob([text], { type: `${type};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Shows a toast. The toast component listens for this event. */
+export function toast(message, type = "success") {
+  if (typeof document === "undefined") return;
+  document.dispatchEvent(
+    new CustomEvent("ldpb:toast", { detail: { message, type } }),
+  );
+}
+
+/** Sends a message to the polite live region. */
+export function announce(message) {
+  if (typeof document === "undefined") return;
+  document.dispatchEvent(
+    new CustomEvent("ldpb:announce", { detail: { message } }),
+  );
+}
+
+

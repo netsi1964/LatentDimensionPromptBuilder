@@ -1,491 +1,147 @@
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Latent Dimension Prompt Builder V3</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/styles.css" />
+    <meta name="color-scheme" content="light" />
+    <title>Latent Dimension Prompt Builder — AI Latent Vector Studio</title>
+    <meta
+      name="description"
+      content="Extract, calibrate and reuse the 20 latent dimensions an LLM uses to read a text, a style or an image description."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ea580c'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/design-tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
   </head>
 
-  <body class="bg-gray-100 min-h-screen flex flex-col font-sans">
-    <header class="bg-teal-600 text-white py-4 shadow">
-      <h1 class="text-2xl font-bold text-center tracking-wide">
-        Latent Dimension Prompt Builder
-      </h1>
-    </header>
-
-    <main class="flex-grow container mx-auto p-4">
-      <!-- Custom Tab Components -->
-      <netsi-tabs>
-        <netsi-tab name="tab1" active="true">Prompt for LLM</netsi-tab>
-        <netsi-tab name="tab2">Adjust Dimensions</netsi-tab>
-        <netsi-tab name="tab3">Text prompt</netsi-tab>
-        <netsi-tab name="tab4">Text/JSON prompt</netsi-tab>
-        <netsi-tab name="tab5">Grid Text/JSON prompt</netsi-tab>
-        <netsi-tab name="tab6">Text Variations
-          <netsi-new id="text-variations-new" expires="2025-07-20"
-          >Now you can do variations on text!</netsi-new>
-        </netsi-tab>
-        <netsi-tab name="tab7">Examples
-          <netsi-new id="text-examples-new" expires="2025-07-20"
-          >You can now load examples, ready for you to play with!</netsi-new>
-        </netsi-tab>
-        <netsi-tab name="tab8">About</netsi-tab>
-      </netsi-tabs>
-
-      <netsi-tab-content title="Prompt for LLM" id="tab1" active="true">
-        <textarea
-          id="llmPromptOutput"
-          readonly
-          class="w-full h-64 p-3 border border-gray-300 rounded shadow-sm bg-gray-50 text-sm select-all"
-        >
-From the given input, generate a JSON object with the key "latent_dimensions" containing exactly 20 latent space parameters.
-
-Each parameter must include:
-
-- "name": A descriptive name for the latent feature.
-- "explanation": A short explanation of what this latent feature controls or represents.
-- "value": A meaningful **category value** (string) selected as the **middle** (6th) element of the `"values"` array.
-- "importance": An integer between **1 and 100** representing how important this parameter is for the output.
-- "example_value": One example of how this latent feature is expressed depending on the input type:
-
-  * For **images**: Use an **SVG path fragment** (e.g., `"M 50 400 C 50 350, 150 350, 150 400"`) or any **visual reference**.
-  * For **text**: Provide a **quoted phrase** or short excerpt (e.g., `"mad dog"`).
-
-- "values": An array of exactly **11 relevant category values** (strings), ordered from **least to most expressed**.
-  The `"value"` must be the **6th item** in this array (index `5`), representing the **neutral/mid expression**.
-
-Return the result as a JSON object under the key "latent_dimensions".
-
-#### ✅ Example Format
-
-```json
-{
-  "latent_dimensions": [
-    {
-      "name": "Emotional Tone",
-      "explanation": "Represents the dominant emotional tone conveyed in the subject's expression",
-      "value": "Neutral",
-      "importance": 87,
-      "example_value": "\"A calm and thoughtful gaze\"",
-      "values": [
-        "Flat", "Muted", "Slightly Sad", "Melancholic", "Neutral", "Balanced", "Uplifted", "Joyful", "Playful", "Radiant", "Euphoric"
-      ]
-    },
-    // ... 19 more entries matching this structure ...
-  ]
-}
-```</textarea>
-        <button
-          id="copyLLMPromptBtn"
-          class="mt-3 px-5 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 transition-colors"
-        >
-          Copy GenAI Prompt 🧠
-        </button>
-      </netsi-tab-content>
-
-      <netsi-tab-content title="Adjust Dimensions" id="tab2">
-        <textarea
-          id="jsonInput"
-          class="w-full h-56 p-3 border border-gray-300 rounded shadow-sm focus:ring focus:border-teal-500 bg-white text-sm"
-          placeholder="Paste latent_dimensions JSON here …"
-        ></textarea>
-        <div class="flex gap-3 mt-3">
-          <button
-            id="loadBtn"
-            class="px-5 py-2 bg-teal-600 text-white rounded hover:bg-teal-700 transition-colors"
-          >
-            Load JSON ↺
-          </button>
-          <button
-            id="shareBtn-main"
-            class="px-5 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 transition-colors"
-          >
-            Share Style
-          </button>
-          <button
-            id="prepareExampleBtn"
-            class="px-5 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 transition-colors"
-          >
-            Prepare to Example JSON
-          </button>
-          <netsi-new id="share-style-new" expires="2025-07-20">
-            <h4>🔗 New Feature!</h4>
-            <p>
-              Share styles easily! Click "Share Style" to copy instructions +
-              JSON to clipboard. Share via email or chat.
-            </p>
-            <button
-              id="shareBtn"
-              class="mt-2 px-5 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 transition-colors"
-            >
-              Share Style
-            </button>
-          </netsi-new>
-        </div>
-        <div id="sliderContainer" class="grid gap-6 md:grid-cols-2 mt-6"></div>
-      </netsi-tab-content>
-
-      <netsi-tab-content title="Text prompt" id="tab3">
-        <textarea
-          id="promptOutput"
-          readonly
-          class="w-full h-40 p-3 border border-gray-300 rounded shadow-sm bg-gray-50 text-sm select-all"
-        ></textarea>
-        <button
-          id="copyBtn"
-          class="mt-3 px-5 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors"
-        >
-          Copy to clipboard 📋
-        </button>
-      </netsi-tab-content>
-
-      <netsi-tab-content title="Text/JSON prompt" id="tab4">
-        <textarea
-          id="finalPromptOutput"
-          readonly
-          class="w-full h-60 p-3 border border-gray-300 rounded shadow-sm bg-gray-50 text-sm select-all"
-        ></textarea>
-        <button
-          id="copyFinalBtn"
-          class="mt-3 px-5 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors"
-        >
-          Copy Prompt ✅
-        </button>
-      </netsi-tab-content>
-
-      <netsi-tab-content title="Grid Text/JSON prompt" id="tab5">
-        <textarea
-          id="gridPromptOutput"
-          readonly
-          class="w-full h-60 p-3 border border-gray-300 rounded shadow-sm bg-gray-50 text-sm select-all"
-        ></textarea>
-        <button
-          id="copyGridBtn"
-          class="mt-3 px-5 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors"
-        >
-          Copy Prompt ✅
-        </button>
-        <div class="mt-6">
-          <h3>
-            Example output using Grid Text/JSON prompt and ChatGPT, variying on
-            the
-            <a href="https://trifork.com" target="_blank">Trifork.com</a> "Brand
-            Modernity" parameter.
-          </h3>
-          <img
-            src="https://netsi1964.github.io/LatentDimensionPromptBuilder/examples/images/example0.png"
-            alt="Example of a prompt which iterates over website design"
-          />
-        </div>
-      </netsi-tab-content>
-
-      <netsi-tab-content title="Text Variations" id="tab6">
-        <textarea
-          id="textVariationsPromptOutput"
-          readonly
-          class="w-full h-60 p-3 border border-gray-300 rounded shadow-sm bg-gray-50 text-sm select-all"
-        ></textarea>
-        <button
-          id="copyTextVariationsBtn"
-          class="mt-3 px-5 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors"
-        >
-          Copy Text Variations Prompt ✅
-        </button>
-        <div class="mt-6">
-          <h3 class="mb-2">
-            Example output using Text Variations prompt with a sample phrase
-          </h3>
-          <div class="bg-white p-4 border rounded">
-            <h4 class="font-bold mb-2">Brand Modernity variations</h4>
-            <table class="w-full text-sm">
-              <thead>
-                <tr class="border-b">
-                  <th class="text-left py-2">Brand Modernity</th>
-                  <th class="text-left py-2">Value</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="border-b">
-                  <td>Outdated</td>
-                  <td>Building Tomorrow's Solutions Today</td>
-                </tr>
-                <tr class="border-b">
-                  <td>Conventional</td>
-                  <td>Creating Smart Solutions for the Future</td>
-                </tr>
-                <tr class="border-b">
-                  <td>Early 2000s</td>
-                  <td>Innovating for a Digital Tomorrow</td>
-                </tr>
-                <tr class="border-b">
-                  <td>Flat Minimal</td>
-                  <td>Smart Innovation. Simple Future.</td>
-                </tr>
-                <tr class="border-b">
-                  <td>Modern</td>
-                  <td>Innovating for a Smarter Future</td>
-                </tr>
-                <tr class="border-b">
-                  <td>Futuristic Minimal</td>
-                  <td>Next-Gen Intelligence</td>
-                </tr>
-                <tr class="border-b">
-                  <td>Tech-Focused</td>
-                  <td>AI-Driven Innovation Platform</td>
-                </tr>
-                <tr class="border-b">
-                  <td>Avant-Garde</td>
-                  <td>Redefining Intelligence Paradigms</td>
-                </tr>
-                <tr>
-                  <td>Experimental</td>
-                  <td>∞ Cognitive Evolution ∞</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </netsi-tab-content>
-
-      <netsi-tab-content title="Examples" id="tab7">
-        <div class="bg-white p-6 border border-gray-300 rounded shadow-sm">
-          <h2 class="text-xl font-bold text-gray-800 mb-4">
-            📚 Example Style Configurations
-          </h2>
-
-          <p class="mb-6 text-gray-700 leading-relaxed">
-            Click on any example below to load it into the "Adjust Dimensions"
-            tab. Each example demonstrates different semantic dimensions and
-            their applications.
-          </p>
-
-          <div id="examplesContainer" class="space-y-4 overflow-y-auto max-h-[70vh]">
-            <!-- Examples will be loaded here dynamically -->
-          </div>
-        </div>
-      </netsi-tab-content>
-
-      <netsi-tab-content title="About" id="tab8">
-        <div class="bg-white p-6 border border-gray-300 rounded shadow-sm">
-          <h2 class="text-xl font-bold text-gray-800 mb-4">
-            🧠 About the Latent Dimension Prompt Builder
-          </h2>
-
-          <div class="prose prose-gray max-w-none">
-            <p class="mb-4 text-gray-700 leading-relaxed">
-              When you see a person, your brain instantly builds a mental
-              profile:
-              <em>he's about 178 cm tall, has brown hair, brown eyes…</em>
-              You unconsciously assign <strong>labels and values</strong> to
-              describe what you're perceiving. These labels can be thought of as
-              <strong>dimensions</strong>—they help you form an impression of
-              the object in front of you.
-            </p>
-
-            <p class="mb-4 text-gray-700 leading-relaxed">
-              Large Language Models (LLMs) like ChatGPT work similarly. They
-              receive input—whether it's text, images, sound, or video— and
-              process it across a wide set of <strong>latent
-                dimensions</strong>. These are abstract categories that help the
-              model understand and represent the "essence" of the input.
-            </p>
-
-            <p class="mb-4 text-gray-700 leading-relaxed">
-              In this tool, the input (we call it <strong>context</strong>)
-              might be a sentence, a paragraph, or even an image. The Prompt
-              Builder then asks the LLM to describe how it perceives that
-              context—just like you described the person above. It returns a
-              <strong>JSON object</strong> containing:
-            </p>
-
-            <ul class="mb-4 pl-6 space-y-2 text-gray-700">
-              <li class="list-disc">
-                The 20 most important latent dimensions used to "understand" the
-                input
-              </li>
-              <li class="list-disc">
-                A category value for each dimension (e.g., "Calm", "Modern",
-                "Muted")
-              </li>
-              <li class="list-disc">A short explanation of each dimension</li>
-              <li class="list-disc">
-                10 additional values that show the spectrum that dimension can
-                express
-              </li>
-              <li class="list-disc">
-                An example of how that dimension shows up in the current input
-              </li>
-            </ul>
-
-            <p class="mb-4 text-gray-700 leading-relaxed">
-              The result is a kind of <strong>semantic fingerprint</strong>—a
-              structured impression of what the model saw, felt, or sensed in
-              the input.
-            </p>
-
-            <p class="mb-4 text-gray-700 leading-relaxed">
-              Once you have that expression, you can apply it to something else.
-              For example: You could ask the LLM to generate an image of a
-              <em>rose</em> styled with the same expressive dimensions as the
-              <em>man</em> you described earlier.
-            </p>
-
-            <p class="mb-4 text-gray-700 leading-relaxed">
-              In essence, this tool lets you extract the <strong>style</strong>
-              or
-              <strong>semantic aura</strong> of any object—and reuse it
-              creatively across other inputs. <br /><strong
-                class="text-teal-600"
-              >Because to an LLM, everything is just data.</strong>
-            </p>
-
-            <div class="mt-6 p-4 bg-teal-50 border border-teal-200 rounded">
-              <p class="text-gray-700">
-                <a
-                  href="https://www.linkedin.com/pulse/latent-dimension-prompt-builder-v3-ldpb-sten-hougaard-h8vvf"
-                  target="_blank"
-                  class="text-teal-600 hover:text-teal-700 font-medium underline"
-                >Read my post on LinkedIn about Latent Dimension Prompt
-                  Builder</a>.
-              </p>
-            </div>
-          </div>
-          <div class="mt-6 p6">See the source code here at Github: <a href="https://github.com/netsi1964/LatentDimensionPromptBuilder?tab=readme-ov-file">https://github.com/netsi1964/LatentDimensionPromptBuilder</a></div>
-        </div>
-      </netsi-tab-content>
-    </main>
-
-    <!-- Prepare Example Modal -->
-    <div
-      id="prepareExampleModal"
-      class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 modal"
-      style="display: none"
+  <body>
+    <a class="skip-link" href="#main-content" data-i18n="header.skip"
+      >Skip to main content</a
     >
-      <div
-        class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-      >
-        <div
-          class="flex justify-between items-center p-6 border-b border-gray-200"
-        >
-          <h2 class="text-xl font-bold text-gray-800">Prepare Example JSON</h2>
-          <button
-            id="modalCloseBtn"
-            class="text-gray-400 hover:text-gray-600 text-2xl font-bold"
-            aria-label="Close modal"
-          >
-            &times;
-          </button>
+
+    <toast-notification></toast-notification>
+
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2.5" />
+              <path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21M5.6 5.6l2.3 2.3M16.1 16.1l2.3 2.3M18.4 5.6l-2.3 2.3M7.9 16.1l-2.3 2.3" />
+            </svg>
+          </span>
+          <div class="brand__text">
+            <h1 class="brand__title">
+              <span data-i18n="app.titleLead">Latent Dimension</span>
+              <span class="brand__accent" data-i18n="app.titleAccent"
+                >Prompt Builder</span
+              >
+            </h1>
+            <p class="brand__tagline" data-i18n="app.tagline">
+              Extract, quantify and synthesise high-dimensional semantic styles
+              across LLMs
+            </p>
+          </div>
+          <span class="pill pill--teal brand__badge">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-i18n="app.badge">AI Latent Vector Studio</span>
+          </span>
         </div>
-        <div class="py-2 px-4">
-          <form id="prepareExampleForm" class="space-y-4">
-            <div>
-              <label
-                for="exampleId"
-                class="block text-sm font-medium text-gray-700 mb-1"
-              >Example ID * - <span class="text-xs text-gray-500 ml-2">
-                Unique identifier for this example (lowercase, hyphens only)
-              </span></label>
 
-              
-              <input
-                type="text"
-                id="exampleId"
-                required
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                placeholder="e.g., my-custom-style"
-              >
-            </div>
+        <div class="header-actions">
+          <a
+            class="btn btn--ghost btn--sm header-netsi"
+            href="https://www.netsi.dk"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="dot dot--orange" aria-hidden="true"></span>
+            <span data-i18n="header.by">By netsi.dk</span>
+            <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 4h6v6M20 4l-8 8" />
+              <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+            </svg>
+          </a>
 
-            <div>
-              <label
-                for="exampleTitle"
-                class="block text-sm font-medium text-gray-700 mb-1"
-              >Title *</label>
-              <input
-                type="text"
-                id="exampleTitle"
-                required
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                placeholder="e.g., My Custom Style"
-              >
-            </div>
+          <a
+            class="btn btn--icon"
+            href="https://github.com/netsi1964/LatentDimensionPromptBuilder"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Source on GitHub"
+            data-i18n-aria-label="header.github"
+          >
+            <svg class="btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-1.93c-3.2.7-3.88-1.54-3.88-1.54-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .3.2.66.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" />
+            </svg>
+          </a>
 
-            <div>
-              <label
-                for="exampleDescription"
-                class="block text-sm font-medium text-gray-700 mb-1"
-              >Description *</label>
-              <textarea
-                id="exampleDescription"
-                required
-                rows="3"
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                placeholder="Describe what this example demonstrates..."
-              ></textarea>
-            </div>
-
-            <div>
-              <label
-                for="exampleCategory"
-                class="block text-sm font-medium text-gray-700 mb-1"
-              >Category * - <span class="text-xs text-gray-500 ml-2">
-                Enter any category that describes this example
-              </span></label>
-              
-              <input
-                type="text"
-                id="exampleCategory"
-                required
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                placeholder="e.g., Photography, Art, Writing, etc."
-              >
-            </div>
-
-                          <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2"
-                >Selected Dimension - <span class="text-xs text-gray-500 ml-2">
-                  Which dimension should be pre-selected when loading this
-                  example?
-                </s></label>
-                
-                <div id="selectedDimensionChips" class="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    class="chip dimension-chip px-3 py-1 text-sm font-medium rounded-full border-2 transition-all cursor-pointer"
-                    data-value=""
-                    data-selected="true"
-                  >
-                    No dimension selected
-                  </button>
-                </div>
-              </div>
-
-            <div
-              class="flex justify-end space-x-3 pt-4 border-t border-gray-200"
-            >
-              <button
-                type="button"
-                id="cancelBtn"
-                class="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                class="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition-colors"
-              >
-                Generate & Copy JSON
-              </button>
-            </div>
-          </form>
+          <i18n-selector></i18n-selector>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- Include JavaScript files -->
-    <script src="js/utils.js"></script>
-    <script src="js/web-components.js"></script>
-    <script src="js/app.js"></script>
+    <main id="main-content" tabindex="-1" class="wrap main">
+      <latent-dimension-app></latent-dimension-app>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <div class="footer-brand">
+          <span class="footer-mark" aria-hidden="true">N</span>
+          <div>
+            <p class="footer-name">Sten Hougaard • netsi.dk</p>
+            <p class="footer-role" data-i18n="footer.role">
+              Software developer · AI specialist · Sustainable, human-friendly AI
+            </p>
+          </div>
+        </div>
+
+        <nav class="footer-links" aria-label="Project links" data-i18n-aria-label="footer.linksLabel">
+          <a
+            href="https://github.com/netsi1964/LatentDimensionPromptBuilder"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footer.repo"
+            >GitHub repository</a
+          >
+          <a
+            href="https://netsi1964.github.io/LatentDimensionPromptBuilder/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footer.live"
+            >Live app</a
+          >
+          <a
+            href="https://www.netsi.dk"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footer.site"
+            >netsi.dk</a
+          >
+        </nav>
+
+        <p class="footer-legal">
+          <span>© <span data-current-year>2026</span> Sten Hougaard.
+            <span data-i18n="footer.license">MIT License</span>.</span
+          >
+          <em data-i18n="footer.philosophy"
+            >“Because to an LLM, everything is just data.”</em
+          >
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
   </body>
 </html>
