@@ -1,7 +1,7 @@
 import { store } from "../store.js";
 import { t } from "../i18n/i18n.js";
 import { buildVariationsPrompt } from "../prompts.js";
-import { copyText, escapeHtml, toast } from "../utils.js";
+import { copyText, escapeHtml, flashCopied, toast } from "../utils.js";
 
 /**
  * The 11-step spectrum of the dimension chosen for variations.
@@ -151,6 +151,7 @@ export class VariationsTable extends HTMLElement {
 
     this.querySelector("[data-copy]")?.addEventListener("click", async () => {
       const ok = await copyText(this._promptText());
+      flashCopied(this.querySelector("[data-copy]"), ok);
       toast(
         t(ok ? "toast.copiedVariations" : "toast.copyFailed"),
         ok ? "success" : "error",

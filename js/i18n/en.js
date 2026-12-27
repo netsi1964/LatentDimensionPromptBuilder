@@ -75,6 +75,7 @@ export default {
     nextNeedsProfile:
       "Load a profile first: paste the JSON answer in step 1, or pick an example.",
     restart: "Start over",
+    done: "done",
     more: "Read more",
     subtitle: {
       start: "Describe your material, copy the prompt, and paste the LLM answer.",
@@ -236,6 +237,7 @@ export default {
     goAdjust: "Go to Adjust",
   },
   toast: {
+    region: "Notifications",
     copiedPrompt: "Prompt copied to the clipboard.",
     copiedText: "Text prompt copied to the clipboard.",
     copiedJson: "JSON payload copied to the clipboard.",
@@ -258,6 +260,7 @@ export default {
     copy: "Copy",
     download: "Download",
     close: "Close",
+    dismiss: "Dismiss notification",
     fileName: "style-profile",
   },
   footer: {

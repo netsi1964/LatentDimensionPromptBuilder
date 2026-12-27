@@ -99,20 +99,34 @@
       border: 1px solid rgba(234, 88, 12, 0.12);
     }
 
-    /* Scrollbar refinement */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    /* Scrollbar refinement — standard colour/width first, WebKit fallback
+       only where scrollbar-color is still unsupported. */
+    :root {
+      --scrollbar-thumb: #ea580c;
+      --scrollbar-track: #f1efea;
     }
-    ::-webkit-scrollbar-track {
-      background: #f1efea;
+    html {
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #fed7aa;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #ea580c;
+    @supports not (scrollbar-color: auto) {
+      html {
+        scrollbar-width: auto;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #c2410c;
+      }
     }
     
     /* Reduced motion */
@@ -630,7 +644,7 @@
         super();
         this.currentLang = 'en';
         this.activeTab = 'adjust_dimensions';
-        this.data = JSON.parse(JSON.stringify(PRESETS.cleese));
+        this.data = structuredClone(PRESETS.cleese);
         this.selectedVariationIndex = 0;
         this.searchQuery = '';
         this.activeCategoryFilter = 'all';
@@ -664,7 +678,7 @@
 
       loadPreset(presetKey) {
         if (!PRESETS[presetKey]) return;
-        this.data = JSON.parse(JSON.stringify(PRESETS[presetKey]));
+        this.data = structuredClone(PRESETS[presetKey]);
         this.selectedVariationIndex = 0;
         this.focusPromptModifier = this.data.focus;
         this.userContextInput = this.data.sample_context;

@@ -1,7 +1,7 @@
 import { store } from "../store.js";
 import { t } from "../i18n/i18n.js";
 import { buildMetaPrompt } from "../prompts.js";
-import { copyText, escapeHtml, toast } from "../utils.js";
+import { copyText, escapeHtml, flashCopied, toast } from "../utils.js";
 
 const FOCUS_CHIPS = [
   {
@@ -221,6 +221,7 @@ export class ExtractionStudio extends HTMLElement {
         contextText: store.state.contextText,
       });
       const ok = await copyText(text);
+      flashCopied(this.querySelector("[data-copy-prompt]"), ok);
       toast(t(ok ? "toast.copiedPrompt" : "toast.copyFailed"), ok ? "success" : "error");
     });
 

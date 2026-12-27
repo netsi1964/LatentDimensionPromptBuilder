@@ -64,6 +64,7 @@ const PAIRS = [
   pair("button text on teal", "on-solid", "teal-strong", 4.5),
   pair("button text on teal deep", "on-solid", "teal-deep", 4.5),
   pair("light text on slate", "text-inverse", "surface-slate", 4.5),
+  pair("scrollbar thumb on slate", "scrollbar-dark-thumb", "surface-slate", 3),
   pair("light muted text on slate", "text-inverse-muted", "surface-slate", 4.5),
   pair("output text on slate", "output-dark-text", "surface-slate", 4.5),
   pair("footer legal on slate", "text-on-soft", "surface-slate", 4.5),

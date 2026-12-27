@@ -61,10 +61,49 @@ export class LatentDimensionApp extends HTMLElement {
     this._infoOpen = false;
     this.render();
     this._unsubscribe = store.subscribe((change) => this._onChange(change));
+    this._onKeydown = (event) => this._handleShortcut(event);
+    document.addEventListener("keydown", this._onKeydown);
   }
 
   disconnectedCallback() {
     this._unsubscribe?.();
+    document.removeEventListener("keydown", this._onKeydown);
+  }
+
+  /** `/` jumps to the dimension search; typing in a field is never hijacked. */
+  _handleShortcut(event) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key !== "/" || store.state.activeTab !== "adjust") return;
+    const target = event.target;
+    const typing =
+      target instanceof HTMLElement &&
+      (target.matches("input, textarea, select") || target.isContentEditable);
+    if (typing) return;
+    const search = this.querySelector("#dimension-search");
+    if (!search) return;
+    event.preventDefault();
+    search.focus();
+    search.select?.();
+  }
+
+  /**
+   * Same-document view transition for step switches where the platform
+   * supports it. Static update when the user prefers reduced motion or the API
+   * is missing, so the app never depends on it.
+   */
+  _runViewTransition(update) {
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof document.startViewTransition !== "function" || reduced) {
+      update();
+      return;
+    }
+    try {
+      document.startViewTransition(() => update());
+    } catch {
+      update();
+    }
   }
 
   _onChange(change) {
@@ -87,7 +126,7 @@ export class LatentDimensionApp extends HTMLElement {
       return;
     }
     if (change.kind === "ui") {
-      if (change.reason === "tab") this._activateTab();
+      if (change.reason === "tab") this._runViewTransition(() => this._activateTab());
       if (change.reason === "locale") {
         // Re-rendering is required to translate the shell, but only pull focus
         // to the tablist when the focused control lived inside the app. A user
@@ -216,6 +255,7 @@ export class LatentDimensionApp extends HTMLElement {
               >
                 <span class="step__num" aria-hidden="true">${index + 1}</span>
                 <span class="step__label">${escapeHtml(t(`steps.${step.id}`))}</span>
+                <span class="sr-only" data-step-done hidden></span>
               </button>
             </li>`,
           ).join("")}
@@ -465,6 +505,7 @@ export class LatentDimensionApp extends HTMLElement {
               id="dimension-search"
               type="search"
               autocomplete="off"
+              aria-keyshortcuts="/"
               placeholder="${escapeHtml(t("adjust.searchPlaceholder"))}"
               value="${escapeHtml(store.state.searchQuery)}"
             />
@@ -517,9 +558,26 @@ export class LatentDimensionApp extends HTMLElement {
     // detached by the innerHTML replacement below.
     const focusedTab = document.activeElement?.closest?.('[role="tab"]');
 
+    const currentIndex = step ? STEPS.findIndex((item) => item.id === step.id) : -1;
     this.querySelectorAll("[data-step]").forEach((button) => {
-      if (button.dataset.step === stepId) button.setAttribute("aria-current", "step");
+      const isCurrent = button.dataset.step === stepId;
+      const index = STEPS.findIndex((item) => item.id === button.dataset.step);
+      // Past steps, and step 1 once a profile exists, read as done.
+      const done =
+        !isCurrent &&
+        (index < currentIndex || (button.dataset.step === "start" && store.hasProfile));
+
+      if (isCurrent) button.setAttribute("aria-current", "step");
       else button.removeAttribute("aria-current");
+      button.toggleAttribute("data-done", done);
+
+      const num = button.querySelector(".step__num");
+      if (num) num.textContent = done ? "✓" : String(index + 1);
+      const hint = button.querySelector("[data-step-done]");
+      if (hint) {
+        hint.hidden = !done;
+        hint.textContent = done ? ` (${t("steps.done")})` : "";
+      }
     });
 
     // The subtitle belongs to the step, so refresh it when the step changes
@@ -734,6 +792,13 @@ export class LatentDimensionApp extends HTMLElement {
 
     this.querySelector("#dimension-search")?.addEventListener("input", (event) => {
       store.setSearchQuery(event.target.value);
+    });
+
+    this.querySelector("#dimension-search")?.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || event.target.value === "") return;
+      event.preventDefault();
+      event.target.value = "";
+      store.setSearchQuery("");
     });
 
     this.querySelector("[data-show-all]")?.addEventListener("click", () => {

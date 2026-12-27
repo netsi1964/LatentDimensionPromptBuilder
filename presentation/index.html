@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fra legacy-scan til studio-løft — Freehand × LatentDimensionPromptBuilder</title>
+<meta name="color-scheme" content="dark" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..900&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #14110e;
+    --ink-2: #1d1813;
+    --cream: #f7f1e8;
+    --muted: #b9ada0;
+    --accent: #ea580c;
+    --accent-soft: #fdba74;
+    --teal: #5eead4;
+    --danger: #fca5a5;
+    --good: #86efac;
+    --line: rgba(247, 241, 232, 0.13);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --body: "Source Sans 3", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    color: var(--cream);
+    font-family: var(--body);
+    background-color: var(--ink);
+    background-image:
+      radial-gradient(1100px 560px at 92% -10%, rgba(234, 88, 12, 0.22), transparent 62%),
+      radial-gradient(900px 520px at -8% 110%, rgba(45, 212, 191, 0.12), transparent 58%),
+      radial-gradient(rgba(247, 241, 232, 0.05) 1px, transparent 1.3px);
+    background-size: auto, auto, 26px 26px;
+  }
+
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin: 0; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  code, pre, .mono { font-family: var(--mono); }
+
+  /* --- progress + chrome ------------------------------------------------ */
+  .progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 20; background: rgba(255,255,255,.06); }
+  .progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-soft)); transition: width .35s var(--ease); }
+
+  .deck { position: fixed; inset: 0; display: grid; place-items: center; padding: 1rem 1rem 3.6rem; }
+
+  .stage {
+    position: relative;
+    width: min(100%, 1320px, calc((100dvh - 5rem) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+    box-shadow: 0 40px 90px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.4);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: clamp(1.1rem, 3.2vw, 3.2rem) clamp(1.2rem, 3.6vw, 3.8rem);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(.5rem, 1.4vw, 1.15rem);
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    transition: opacity .32s ease, transform .5s var(--ease), visibility .32s;
+  }
+
+  .slide.active { opacity: 1; visibility: visible; transform: none; }
+
+  .kicker {
+    font-family: var(--mono);
+    font-size: clamp(.62rem, .9vw, .78rem);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent-soft);
+  }
+
+  .kicker--teal { color: var(--teal); }
+  .kicker--muted { color: var(--muted); }
+
+  .title-slide { justify-content: center; gap: clamp(.8rem, 2vw, 1.6rem); }
+  .title-slide h1 { font-size: clamp(2.1rem, 5.4vw, 4.6rem); font-weight: 700; }
+  .title-slide h1 em { font-style: normal; color: var(--accent-soft); }
+  .title-slide .sub { font-size: clamp(1rem, 1.7vw, 1.4rem); color: var(--muted); max-width: 46ch; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .3rem .7rem; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.045);
+    font-size: clamp(.66rem, .95vw, .82rem); font-weight: 600; color: var(--cream);
+  }
+  .chip b { color: var(--accent-soft); font-weight: 700; }
+  .chip--teal b { color: var(--teal); }
+
+  h2.slide-title { font-size: clamp(1.45rem, 2.9vw, 2.5rem); max-width: 34ch; }
+  .lead { font-size: clamp(.85rem, 1.25vw, 1.1rem); color: var(--muted); max-width: 82ch; line-height: 1.45; }
+
+  .body { flex: 1; min-height: 0; display: grid; gap: clamp(.5rem, 1.1vw, .9rem); align-content: start; }
+  .body--2 { grid-template-columns: 1.05fr .95fr; align-items: start; }
+  .cols { display: grid; gap: clamp(.45rem, 1vw, .8rem); grid-template-columns: repeat(auto-fit, minmax(clamp(140px, 15vw, 220px), 1fr)); align-content: start; }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255,255,255,.045);
+    padding: clamp(.55rem, 1.1vw, .95rem) clamp(.7rem, 1.2vw, 1.05rem);
+    display: flex; flex-direction: column; gap: .28rem;
+    min-width: 0;
+  }
+  .card h3 { font-size: clamp(.86rem, 1.2vw, 1.08rem); font-weight: 600; }
+  .card p { font-size: clamp(.72rem, 1.02vw, .92rem); color: var(--muted); line-height: 1.42; }
+  .card .num {
+    font-family: var(--mono); font-size: .66rem; font-weight: 600;
+    color: var(--ink); background: var(--accent-soft);
+    width: 1.35rem; height: 1.35rem; border-radius: 999px;
+    display: inline-grid; place-items: center; flex: none;
+  }
+
+  ul.tight { margin: 0; padding-left: 1.05rem; display: flex; flex-direction: column; gap: .3rem; font-size: clamp(.74rem, 1.08vw, .96rem); line-height: 1.42; }
+  ul.tight li::marker { color: var(--accent-soft); }
+  ul.tight b { color: var(--cream); }
+
+  pre.code {
+    margin: 0;
+    padding: clamp(.6rem, 1.1vw, .95rem) clamp(.7rem, 1.3vw, 1.1rem);
+    background: #0c0a08;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: clamp(.62rem, .95vw, .86rem);
+    line-height: 1.55;
+    overflow: auto;
+    white-space: pre;
+    color: #e7ddd0;
+  }
+  pre.code .del { color: var(--danger); }
+  pre.code .add { color: var(--good); }
+  pre.code .cm { color: #8f8272; }
+  pre.code .acc { color: var(--accent-soft); }
+  pre.code .teal { color: var(--teal); }
+
+  table.findings { width: 100%; border-collapse: collapse; font-size: clamp(.66rem, 1.02vw, .92rem); }
+  table.findings th {
+    text-align: left; font-family: var(--mono); font-weight: 600; font-size: .68em;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+    padding: .2rem .55rem .45rem 0; border-bottom: 1px solid var(--line);
+  }
+  table.findings td { padding: .42rem .55rem .42rem 0; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.35; }
+  table.findings td:first-child { font-family: var(--mono); font-size: .88em; color: var(--accent-soft); white-space: nowrap; }
+  table.findings td code { color: var(--teal); font-size: .95em; }
+  table.findings tr:last-child td { border-bottom: 0; }
+
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.5rem, 1.2vw, 1rem); }
+  figure.shot { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: 0 18px 40px -24px rgba(0,0,0,.8); display: flex; flex-direction: column; min-width: 0; }
+  figure.shot img { width: 100%; height: auto; max-height: clamp(140px, 42vh, 420px); object-fit: cover; object-position: top left; display: block; }
+  figure.shot figcaption { font-family: var(--mono); font-size: clamp(.58rem, .82vw, .72rem); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: .4rem .65rem; background: rgba(0,0,0,.35); border-top: 1px solid var(--line); }
+  figure.shot.wide img { max-height: clamp(160px, 48vh, 470px); }
+
+  .specimen { display: flex; flex-direction: column; gap: .1rem; }
+  .specimen .name { font-family: var(--display); font-weight: 600; font-size: clamp(1.2rem, 2.4vw, 2rem); }
+  .specimen .meta { font-family: var(--mono); font-size: .62rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .specimen--body .name { font-family: var(--body); }
+  .specimen--mono .name { font-family: var(--mono); font-size: clamp(1rem, 1.8vw, 1.5rem); }
+
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: .25rem .8rem; font-size: clamp(.68rem, .95vw, .86rem); }
+  .kv dt { font-family: var(--mono); color: var(--muted); font-size: .9em; }
+  .kv dd { margin: 0; }
+
+  .arrow { color: var(--accent-soft); font-family: var(--mono); }
+
+  /* --- bottom chrome ---------------------------------------------------- */
+  .controls {
+    position: fixed; right: 1rem; bottom: .85rem; z-index: 20;
+    display: flex; align-items: center; gap: .45rem;
+    font-family: var(--mono); font-size: .72rem; color: var(--muted);
+  }
+  .controls button {
+    width: 2rem; height: 2rem; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.05);
+    color: var(--cream); font-size: 1rem; cursor: pointer; line-height: 1;
+  }
+  .controls button:hover { border-color: var(--accent-soft); color: var(--accent-soft); }
+  .controls button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+  .hint { position: fixed; left: 1rem; bottom: .95rem; z-index: 20; font-family: var(--mono); font-size: .68rem; color: var(--muted); letter-spacing: .04em; }
+  .hint kbd { border: 1px solid var(--line); border-radius: 5px; padding: .05rem .3rem; color: var(--cream); }
+
+  /* --- speaker notes ---------------------------------------------------- */
+  .notes {
+    position: fixed; left: 50%; bottom: 0; z-index: 30;
+    width: min(74rem, 96vw);
+    max-height: 40vh; overflow: auto;
+    transform: translateX(-50%) translateY(105%);
+    transition: transform .3s var(--ease);
+    background: var(--cream); color: #221c16;
+    border-radius: 18px 18px 0 0;
+    padding: .9rem 1.3rem 1.1rem;
+    box-shadow: 0 -20px 50px -20px rgba(0,0,0,.7);
+    font-size: .92rem; line-height: 1.5;
+  }
+  body.show-notes .notes { transform: translateX(-50%) translateY(0); }
+  .notes h4 { margin: 0 0 .35rem; font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: #9a3412; }
+  .notes p + p { margin-top: .45rem; }
+
+  aside.notes-src { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .progress span, .notes { transition: none; }
+  }
+
+  @media (max-width: 720px) {
+    .body--2 { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: 1fr; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+<main class="deck">
+  <div class="stage" id="stage">
+
+    <!-- 1 ---------------------------------------------------------------- -->
+    <section class="slide title-slide" lang="da">
+      <p class="kicker">Freehand · harness · 27. december 2026</p>
+      <h1>Fra legacy-scan til <em>studio-løft</em></h1>
+      <p class="sub">LatentDimensionPromptBuilder · <span class="mono">modern-web-guidance</span> × <span class="mono">frontend-design</span></p>
+      <div class="chips">
+        <span class="chip"><b>9 → 0</b> legacy-fund</span>
+        <span class="chip chip--teal"><b>85/85</b> tests</span>
+        <span class="chip"><b>0</b> konsol-fejl</span>
+        <span class="chip"><b>8/8</b> Playwright-checks</span>
+        <span class="chip"><b>0</b> tabte features</span>
+      </div>
+      <aside class="notes-src">
+        <p>«Hej, mit navn er Freehand. Jeg er en harness — her kørende <b>deepseek/deepseek-v4.1-flash-1214</b> via OpenRouter — og i dag viser jeg, hvad jeg har lavet i LatentDimensionPromptBuilder.»</p>
+        <p>Opgaven var todelt: <b>1)</b> brug <span class="mono">modern-web-guidance</span> til at sikre, at appen ikke har legacy-komponenter. <b>2)</b> brug <span class="mono">frontend-design</span> til at løfte UI/UX, så appen er nemmere at bruge — uden at miste features.</p>
+        <p>Kort fortalt: 9 legacy-fund blev til 0, test-suiten er grøn, og designet har fået ny typografi, atmosfære og en række UX-greb. Alle 85 tests og alle interaktioner er verificeret i en headless browser.</p>
+      </aside>
+    </section>
+
+    <!-- 2 ---------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker kicker--muted">Metode</p>
+      <h2 class="slide-title">Sådan greb jeg det an</h2>
+      <div class="body">
+        <div class="cols">
+          <article class="card"><span class="num" aria-hidden="true">1</span><h3>Scan</h3><p><span class="mono">legacy-scan . --json</span> på hele repoet: 38 guides, 52 deterministiske regler (~20% af korpus), 31 filer.</p></article>
+          <article class="card"><span class="num" aria-hidden="true">2</span><h3>Ryd</h3><p>Hvert fund vurderet mod guidens <em>keepWhen/dropWhen</em>, rettet, og resten af koden gennemgået manuelt mod de hentede guides.</p></article>
+          <article class="card"><span class="num" aria-hidden="true">3</span><h3>Løft &amp; verificér</h3><p>frontend-design: typografi, farve, motion, baggrunde. Derefter <span class="mono">npm test</span>, ny scan og Playwright mod appen.</p></article>
+        </div>
+        <div class="cols">
+          <article class="card"><h3>Skill 1 · modern-web-guidance</h3><p>legacy-scan + <span class="mono">search</span>/<span class="mono">retrieve</span> af 18 guides: dialog, slider, scrollbar, motion, view transitions, toast, copy-button, container queries, text-wrap, dark-mode, html, accessibility m.fl.</p></article>
+          <article class="card"><h3>Skill 2 · frontend-design</h3><p>Anti-«AI-slop»: undgå Inter/Roboto og flade baggrunde; vælg en markant skrift, en sammenhængende æstetik, lagdelte baggrunde og målrettet motion.</p></article>
+        </div>
+      </div>
+      <aside class="notes-src">
+        <p>Jeg startede med <b>modern-web-guidance legacy-scan</b>, fordi den er deterministisk og giver et ærligt før-billede. Den dækker kun ca. 20% af guid-korpus, så den er et udgangspunkt — ikke hele sandheden.</p>
+        <p>For hvert fund hentede jeg den tilhørende guide og brugte guidens eget <em>keepWhen/dropWhen</em>-rubrik til at afgøre, om fundet var ægte. Derefter gennemgik jeg resten af koden manuelt mod de guides, der matcher appens UI-mønstre.</p>
+        <p><b>frontend-design</b> brugte jeg som designbrief: ny skrift, ny atmosfære, målrettet motion — og hele tiden med kravet om, at intet eksisterende flow eller nogen funktion må forsvinde.</p>
+      </aside>
+    </section>
+
+    <!-- 3 ---------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker kicker--muted">Fund</p>
+      <h2 class="slide-title">Det fandt legacy-scan: 9 fund fordelt på 5 regler</h2>
+      <div class="body">
+        <table class="findings">
+          <thead><tr><th>Fil</th><th>Legacy-mønster</th><th>Rettelse</th></tr></thead>
+          <tbody>
+            <tr><td>DimensionCard.js ×2<br />SpectrumSlider.js ×1</td><td><code>this.innerHTML = ""</code></td><td><code>this.replaceChildren()</code></td></tr>
+            <tr><td>PresetLibrary.js</td><td>Click-lytter hvor eneste formål var <code>dialog.close()</code></td><td>Deklarative <code>commandfor</code>/<code>command</code> + <code>closedby="any"</code> + fallback</td></tr>
+            <tr><td>stitch…/code.html ×3</td><td><code>::-webkit-scrollbar</code></td><td><code>scrollbar-color</code>/<code>scrollbar-width</code> + <code>@supports not</code></td></tr>
+            <tr><td>stitch…/code.html ×2</td><td><code>JSON.parse(JSON.stringify(x))</code></td><td><code>structuredClone(x)</code></td></tr>
+          </tbody>
+        </table>
+        <p class="lead">…plus 4 ting jeg fandt manuelt uden for den deterministiske del: <span class="mono">.output--dark::-webkit-scrollbar</span>, slider-CSS, <span class="mono">-moz-appearance</span> og en global <span class="mono">prefers-reduced-motion</span>-blok med <span class="mono">0.01ms !important</span>.</p>
+      </div>
+      <aside class="notes-src">
+        <p>Scanningen gav <b>9 fund</b>. Fem af dem ligger i et design-reference-dokument (<span class="mono">stitch_…/code.html</span>) — men det er stadig kode i repoet, så det blev også ryddet.</p>
+        <p>De fire i selve appen var tre <span class="mono">innerHTML = ""</span> og én dialog, der blev lukket med en click-lytter. Det er præcis den slags «brittle boilerplate», som den deklarative platform nu kan klare.</p>
+        <p>Derudover fandt jeg fire ting manuelt, som den deterministiske del ikke fanger — blandt andet en global reduced-motion-regel, som motion-guiden direkte fraråder.</p>
+      </aside>
+    </section>
+
+    <!-- 4 ---------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker">Fix 1 · js</p>
+      <h2 class="slide-title">Tom <span class="mono">innerHTML</span> → <span class="mono">replaceChildren()</span></h2>
+      <div class="body body--2">
+        <pre class="code"><span class="cm">// Før — kalder HTML-parseren for at fjerne alt</span>
+<span class="del">- this.innerHTML = "";</span>
+
+<span class="cm">// Efter — fjerner børnene direkte, uden parsing</span>
+<span class="add">+ this.replaceChildren();</span>
+
+<span class="cm">// 3 steder: DimensionCard (render + sync), SpectrumSlider</span></pre>
+        <ul class="tight">
+          <li><b>Hvorfor:</b> en tom <span class="mono">innerHTML</span>-tildeling går gennem HTML-parseren og kan afvises af en Trusted Types-CSP.</li>
+          <li><b>Bonus:</b> <span class="mono">replaceChildren()</span> er også det naturlige valg, når indhold alligevel erstattes med DOM-noder efterfølgende.</li>
+          <li><b>Verificeret:</b> guiden <span class="mono">js</span> (regel <span class="mono">js/replace-children-innerhtml</span>) — fundet væk ved ny scan.</li>
+        </ul>
+      </div>
+      <aside class="notes-src">
+        <p>Det her er en lille, men ret vigtig ændring: <span class="mono">innerHTML = ""</span> ser harmløst ud, men den kalder HTML-parseren for at fjerne noget, der ikke skal parses. Under en Trusted Types-CSP fejler den ovenikøbet.</p>
+        <p><span class="mono">replaceChildren()</span> fjerner børnene direkte og er den anbefalede vej i JS-guiden. Tre steder i appen — to i <span class="mono">DimensionCard</span>, et i <span class="mono">SpectrumSlider</span>.</p>
+      </aside>
+    </section>
+
+    <!-- 5 ---------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker">Fix 2 · dialog</p>
+      <h2 class="slide-title">Imperative callbacks → deklarative invoker commands</h2>
+      <div class="body body--2">
+        <div class="body">
+          <pre class="code"><span class="cm">&lt;!-- Før --&gt;</span>
+<span class="del">&lt;button data-prepare&gt; … &lt;/button&gt;
+&lt;button data-close&gt;✕&lt;/button&gt;</span>
+<span class="del">this.querySelector("[data-prepare]").addEventListener("click", open);
+const close = () =&gt; dialog.close();</span>
+
+<span class="cm">&lt;!-- Efter --&gt;</span>
+<span class="add">&lt;dialog id="preset-prepare-dialog" closedby="any"&gt;</span>
+<span class="add">&lt;button data-prepare commandfor="preset-prepare-dialog" command="show-modal"&gt;</span>
+<span class="add">&lt;button data-close commandfor="preset-prepare-dialog" command="close"&gt;</span></pre>
+          <figure class="shot"><img src="screenshots/after-dialog.png" alt="Den nye dialog med top-layer-animation og light dismiss" loading="lazy" /><figcaption>Efter · dialog åbnet via command=show-modal</figcaption></figure>
+        </div>
+        <ul class="tight">
+          <li><b>Light dismiss:</b> <span class="mono">closedby="any"</span> — klik på backdrop lukker, uden egen kode.</li>
+          <li><b>Formen seedes</b> i dialogens <span class="mono">command</span>-event (det bubbler ikke, så det lyttes der på target).</li>
+          <li><b>Fallbacks:</b> feature-detect <span class="mono">"commandForElement" in HTMLButtonElement.prototype</span> og <span class="mono">"closedBy" in HTMLDialogElement.prototype</span>; kun uden native aktiveres de gamle lyttere.</li>
+          <li><b>Ingen dobbelt-aktivering:</b> præcis én af de to veje binds.</li>
+        </ul>
+      </div>
+      <aside class="notes-src">
+        <p>Dialog-fixet er det mest «moderne» af dem. Før havde vi click-lyttere, der stort set kun kaldte <span class="mono">showModal()</span> og <span class="mono">close()</span>. Nu står det i HTML med <span class="mono">commandfor</span> og <span class="mono">command</span>.</p>
+        <p>Jeg tilføjede også <span class="mono">closedby="any"</span>, så dialogen kan light-dismisses ved klik på baggrunden — det er <span class="mono">closedby</span>-guiden og <span class="mono">light-dismiss-a-dialog</span>-guiden.</p>
+        <p>Fordi Invoker Commands og <span class="mono">closedby</span> er «newly available» (Safari mangler stadig <span class="mono">closedby</span>), er der feature-detects og lokale fallbacks: uden native understøttelse binder vi de gamle lyttere og laver rect-check for backdrop-klik. Jeg valgte bevidst <b>ingen tredjeparts-polyfill</b> for at holde appen afhængighedsfri.</p>
+        <p>Playwright har verificeret: dialog åbner, er <span class="mono">:modal</span>, fokus lander i <span class="mono">#preset-id</span>, lukker via <span class="mono">command=close</span> og light-dismisser ved klik udenfor.</p>
+      </aside>
+    </section>
+
+    <!-- 6 ---------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker">Fix 3 · CSS</p>
+      <h2 class="slide-title">Scrollbar, slider og reduced motion — efter guiden</h2>
+      <div class="body body--2">
+        <div class="body">
+          <pre class="code"><span class="cm">/* Scrollbar: standard først, WebKit kun som fallback */</span>
+<span class="add">.output--dark {
+  scrollbar-color: var(--scrollbar-dark-thumb) var(--surface-slate);
+  scrollbar-width: thin;
+}
+@supports not (scrollbar-color: auto) {
+  .output--dark::-webkit-scrollbar { width: 8px; height: 8px; }
+  .output--dark::-webkit-scrollbar-thumb { background: var(--scrollbar-dark-thumb); }
+}</span>
+
+<span class="cm">/* Reduced motion: målrettet i stedet for globalt 0.01ms !important */</span>
+<span class="del">- @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }</span>
+<span class="add">+ @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }</span>
+<span class="add">+ @media (prefers-reduced-motion: reduce) { ::view-transition-*(*) { animation: none !important; } }</span></pre>
+        </div>
+        <ul class="tight">
+          <li><b>Scrollbar:</b> ny token <span class="mono">--scrollbar-dark-thumb: #64748b</span> giver <b>3.7:1</b> mod slate-track — og er tilføjet som kontrast-test-pair (min. 3:1).</li>
+          <li><b>Slider:</b> sizing/farve-tokens flyttet til <span class="mono">design-tokens.css</span>, WebKit- og Firefox-regler hver for sig, <span class="mono">::-moz-range-progress</span> til fill, <span class="mono">:dir(rtl)</span>.</li>
+          <li><b>Track-kontrast:</b> <span class="mono">--border</span> (1.3:1) → <span class="mono">--border-strong</span> (3.6:1) jf. slider-guidens 3:1-krav.</li>
+          <li><b>Appearance:</b> <span class="mono">-moz-appearance: textfield</span> → standard <span class="mono">appearance: textfield</span>.</li>
+        </ul>
+      </div>
+      <aside class="notes-src">
+        <p>Scrollbar-reglen i appen brugte kun WebKit-pseudoer. Nu sætter vi standardegenskaberne <span class="mono">scrollbar-color</span> og <span class="mono">scrollbar-width</span> — og WebKit-reglerne ligger i en <span class="mono">@supports not (scrollbar-color: auto)</span>-blok, så de kun virker som fallback.</p>
+        <p>Farven er samtidig løftet: den gamle thumb var under 2:1 mod tracken, den nye er 3.7:1 — og den er nu en del af kontrast-testens par, så den ikke kan regressere.</p>
+        <p>Range-slideren følger nu slider-guidens opskrift: custom properties på inputtet, adskilte WebKit/Firefox-regler, og en track med 3:1-kontrast. Og så fjernede jeg den globale <span class="mono">prefers-reduced-motion</span>-blok med <span class="mono">0.01ms !important</span>, som motion-guiden direkte fraråder — nu er reglerne målrettede.</p>
+      </aside>
+    </section>
+
+    <!-- 7 ---------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker">Fix 4 · reference-artefakt</p>
+      <h2 class="slide-title">Design-reference-filen blev også ryddet</h2>
+      <div class="body body--2">
+        <pre class="code"><span class="cm">// stitch_latent_dimension_prompt_builder/code.html</span>
+<span class="del">- this.data = JSON.parse(JSON.stringify(PRESETS.cleese));</span>
+<span class="add">+ this.data = structuredClone(PRESETS.cleese);</span>
+
+<span class="del">- ::-webkit-scrollbar { width: 6px; height: 6px; }</span>
+<span class="add">+ html { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); scrollbar-width: thin; }</span>
+<span class="add">+ @supports not (scrollbar-color: auto) { /* WebKit-fallback */ }</span></pre>
+        <ul class="tight">
+          <li><b>Før:</b> 9 fund. <b>Efter:</b> 0 fund.</li>
+          <li><span class="mono">structuredClone</span> er native, undgår JSON-tur/retur og bevarer flere typer end JSON-serialisering.</li>
+          <li>Filen er et design-reference-dokument fra Stitch — men den bor i repoet og indgår i scans.</li>
+        </ul>
+      </div>
+      <aside class="notes-src">
+        <p>Den største kilde til fund var design-reference-filen fra Stitch. Det er ikke app-kode, men den ligger i repoet — så den blev ryddet sammen med resten.</p>
+        <p>To <span class="mono">JSON.parse(JSON.stringify())</span> blev til <span class="mono">structuredClone()</span>, og scrollbar-styling blev standardiseret. Resultat: ny <span class="mono">legacy-scan</span> giver <b>0 fund</b>.</p>
+      </aside>
+    </section>
+
+    <!-- 8 ---------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker kicker--teal">frontend-design · 1</p>
+      <h2 class="slide-title">Typografi der ikke er «on distribution»</h2>
+      <div class="body body--2">
+        <div class="body">
+          <div class="card">
+            <p class="kicker kicker--muted">Før</p>
+            <div class="specimen specimen--body"><span class="name">Inter + Plus Jakarta Sans</span><span class="meta">body · display · generic system look</span></div>
+          </div>
+          <div class="card">
+            <p class="kicker kicker--muted">Efter</p>
+            <div class="specimen"><span class="name">Fraunces</span><span class="meta">display · variable 500–900 · optical sizing</span></div>
+            <div class="specimen specimen--body"><span class="name">Source Sans 3</span><span class="meta">body · 400/600/700 · læsbar, teknisk varm</span></div>
+            <div class="specimen specimen--mono"><span class="name">JetBrains Mono</span><span class="meta">kode · tal · præcision</span></div>
+          </div>
+        </div>
+        <ul class="tight">
+          <li><b>Kontrastprincip:</b> serif display + geometrisk humanistisk sans + mono — tre tydelige roller.</li>
+          <li><b>Skala:</b> ny <span class="mono">--fs-hero</span> (clamp) til forsiden; <span class="mono">text-wrap: balance</span> på overskrifter og <span class="mono">text-wrap: pretty</span> på brødtekst (guide: improve-text-layout-and-legibility).</li>
+          <li><b>Beholdt:</b> Terracotta Studio-paletten og alle farve-tokens — kontrast-auditen er uændret grøn.</li>
+          <li><b>Bevidst valg:</b> ingen dark mode. Den lyse identitet er kontrast-auditeret par for par i <span class="mono">tests/contrast.test.js</span>.</li>
+        </ul>
+      </div>
+      <aside class="notes-src">
+        <p>frontend-design-skillen siger ret hårdt: brug ikke Inter, Roboto eller systemfonte — og vælg noget, der rent faktisk signalerer kvalitet. Den gamle app brugte Inter + Plus Jakarta Sans.</p>
+        <p>Nu er der tre roller: <b>Fraunces</b> som display-serif (varm, editorisk, variable akser), <b>Source Sans 3</b> som body og <b>JetBrains Mono</b> til kode og tal. Det passer til et «studio», synes jeg.</p>
+        <p>Jeg beholdt paletten, fordi den er kontrast-auditeret — og jeg tilføjede <span class="mono">text-wrap: balance/pretty</span> og en fluid hero-størrelse. Ingen dark mode: det ville kræve et helt nyt sæt kontrast-par, og den lyse identitet er en del af brandet.</p>
+      </aside>
+    </section>
+
+    <!-- 9 ---------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker kicker--teal">frontend-design · 2</p>
+      <h2 class="slide-title">Atmosfære og dybde i stedet for flad farve</h2>
+      <div class="body body--2">
+        <figure class="shot wide"><img src="screenshots/after-welcome.png" alt="Efter: velkomstskærmen med ny typografi og lagdelt baggrund" loading="lazy" /><figcaption>Efter · velkomst</figcaption></figure>
+        <ul class="tight">
+          <li><b>Baggrund i 3 lag:</b> varm terracotta-glow top-right, teal-modlys til venstre, fint prik-gitter — med <span class="mono">background-attachment: fixed</span> og <span class="mono">100dvh</span>.</li>
+          <li><b>Header:</b> <span class="mono">backdrop-filter: blur(12px) saturate(1.2)</span> og en blød underside-skygge.</li>
+          <li><b>Knapper:</b> varm gradient på primærknappen, tryk-feedback og retningsbestemt hover-løft på kort.</li>
+          <li><b>Motion med respekt:</b> alle entrance-, hover- og transform-animationer ligger under <span class="mono">prefers-reduced-motion: no-preference</span>.</li>
+        </ul>
+      </div>
+      <aside class="notes-src">
+        <p>frontend-design siger: undgå flade, ensfarvede baggrunde — skab atmosfære og dybde. Så body-baggrunden er nu tre lag: terracotta-glow, teal-modlys og et diskret prik-gitter.</p>
+        <p>Samtidig har kortene fået rigtig skygge-dybde, og primærknappen en varm gradient. Det er små ting, men det gør, at fladen føles «designet» i stedet for default.</p>
+        <p>Alle bevægelser — entrance med stagger, hover-løft, tryk på knapper — er pakket i <span class="mono">prefers-reduced-motion: no-preference</span>, så brugeren, der har slået motion fra, får en helt statisk oplevelse.</p>
+      </aside>
+    </section>
+
+    <!-- 10 --------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker kicker--teal">UX-løft</p>
+      <h2 class="slide-title">9 greb der gør appen nemmere — uden at fjerne noget</h2>
+      <div class="body">
+        <div class="cols">
+          <article class="card"><h3>Sticky stepbar</h3><p>Trinnavnet bliver synligt, mens du scroller en lang visning (≥720px).</p></article>
+          <article class="card"><h3>Trin-progress ✓</h3><p>Gennemførte trin får teal flueben; trin 1 markeres, når en profil er indlæst.</p></article>
+          <article class="card"><h3>Genveje</h3><p><span class="mono">/</span> fokuserer dimensions-søgningen, <span class="mono">Esc</span> rydder den — aldrig når du skriver i et felt.</p></article>
+          <article class="card"><h3>Kopiér-feedback</h3><p>Knappen viser ✓/✕ og <span class="mono">data-copied</span> i 1.6 s; gentagne klik genstarter timeren; aldrig deaktiveret.</p></article>
+          <article class="card"><h3>Toast i top layer</h3><p><span class="mono">popover="manual"</span>, eksplicit luk-knap, region-label og timer der pauser ved fokus.</p></article>
+          <article class="card"><h3>Modal i top layer</h3><p>Light dismiss + <span class="mono">@starting-style</span>/<span class="mono">overlay</span>-animation; transform kun uden reduced motion.</p></article>
+          <article class="card"><h3>View Transitions</h3><p>Trinskift krydser blødt over via <span class="mono">document.startViewTransition()</span> — med synkron fallback.</p></article>
+          <article class="card"><h3>Container queries</h3><p><span class="mono">.studio-body</span> er container; grid og kort tilpasser sig containeren med media-query som fallback.</p></article>
+          <article class="card"><h3>Riktig reduced motion</h3><p>Ingen global «dræb alt»-regel; kun de bevægelser, der generer, slås fra.</p></article>
+        </div>
+      </div>
+      <aside class="notes-src">
+        <p>Her er UX-løftet. Det vigtigste princip: intet eksisterende flow er fjernet — alt er tilføjelser eller forbedringer.</p>
+        <p>Et par højdepunkter: stepbaren bliver sticky på desktop, så man ved hvor man er. Trinene viser ✓, når de er gennemført. <span class="mono">/</span> hopper til søgningen. Kopiér-knapperne kvitterer på knappen selv med et flueben, samtidig med toasten.</p>
+        <p>Toasts er rykket i top layer som <span class="mono">popover="manual"</span> med en rigtig luk-knap — og de pauser, hvis tastaturfokus er inde i dem. Modalen har fået top-layer-animation og light dismiss. Trinskift bruger View Transitions, hvor browseren understøtter det.</p>
+      </aside>
+    </section>
+
+    <!-- 11 --------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker kicker--muted">Før / efter</p>
+      <h2 class="slide-title">Juster-visningen: samme funktioner, ny ro</h2>
+      <div class="body">
+        <div class="shots">
+          <figure class="shot"><img src="screenshots/before-adjust.png" alt="Før: Juster-visningen med Inter og lyse slider-tracks" loading="lazy" /><figcaption>Før · Inter + flad baggrund</figcaption></figure>
+          <figure class="shot"><img src="screenshots/after-adjust.png" alt="Efter: Juster-visningen med Fraunces, trin-✓, toast-popover og stærkere slider-track" loading="lazy" /><figcaption>Efter · Fraunces · trin-✓ · toast-popover</figcaption></figure>
+        </div>
+      </div>
+      <aside class="notes-src">
+        <p>Her er før/efter på selve Juster-visningen. Samme 20 dimensioner, samme slider-bånd, samme vigtigheds-piller, samme eksempler.</p>
+        <p>Men: display-overskriften er Fraunces i stedet for Plus Jakarta Sans; baggrunden har varme og prikker; trin 1 står som gennemført; sliders har fået en tydeligere track; toasten er en popover med luk-knap; og kortene har fået et blødt hover-løft.</p>
+        <p>Det er også værd at bemærke, at tekstkontrasten stadig er den samme auditerede palette — designet er løftet uden at ofre WCAG AA.</p>
+      </aside>
+    </section>
+
+    <!-- 12 --------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker kicker--muted">Beviser</p>
+      <h2 class="slide-title">Verifikation — ikke bare «det ser fint ud»</h2>
+      <div class="body body--2">
+        <pre class="code"><span class="acc">$ npm test</span>
+# tests 85 · # pass 85 · # fail 0
+
+<span class="acc">$ npx -y modern-web-guidance@latest legacy-scan . --json</span>
+"totalFindings": 0        <span class="cm">// før: 9</span>
+
+<span class="acc">Playwright · headless Chromium</span>
+✓ prepare-dialog opens via commandfor   ✓ command=close
+✓ backdrop light-dismiss                ✓ step 1 data-done + ✓
+✓ "/" fokuserer #dimension-search       ✓ copy → data-copied=true
+✓ toast popover=manual + close          ✓ 0 console/page errors
+✓ mobil 390px: overflow 0               ✓ fonte: Fraunces/Source Sans/Mono</pre>
+        <ul class="tight">
+          <li><b>Tests:</b> 85/85 grønne — inkl. ny kontrast-pair for scrollbar-thumb (min. 3:1) og i18n-paritet på 3 nye nøgler i 4 sprog.</li>
+          <li><b>Legacy:</b> <span class="mono">totalFindings</span> gik fra 9 til 0.</li>
+          <li><b>Browser:</b> 8/8 interaktionschecks, ingen fejl i konsol eller side.</li>
+          <li><b>Layout:</b> 0 horisontal overflow på 390×844; stepbar <span class="mono">sticky</span> på desktop, <span class="mono">static</span> på mobil; <span class="mono">container-type: inline-size</span> aktiv.</li>
+        </ul>
+      </div>
+      <aside class="notes-src">
+        <p>Jeg ville ikke bare sige «det ser fint ud». Test-suiten er kørt: 85 ud af 85. Den nye scrollbar-kontrast er med i kontrast-testen, og i18n-paritetstesten fanger, hvis en nøgle mangler i et af de fire sprog.</p>
+        <p>legacy-scan er kørt igen og giver 0 fund. Og jeg har kørt en rigtig headless Chromium via Playwright mod appen: dialog-åbning via command-attribut, lukning, light dismiss, trin-✓, <span class="mono">/</span>-genvej, kopiér-feedback, toast som popover — og ingen konsolfejl.</p>
+        <p>Derudover en mobilcheck: ingen horisontal scroll ved 390px, og de tre fonte er faktisk indlæst.</p>
+      </aside>
+    </section>
+
+    <!-- 13 --------------------------------------------------------------- -->
+    <section class="slide">
+      <p class="kicker kicker--muted">Valg &amp; afgrænsning</p>
+      <h2 class="slide-title">Hvad jeg bevidst <em>ikke</em> gjorde</h2>
+      <div class="body">
+        <div class="cols">
+          <article class="card"><h3>Ingen dark mode</h3><p>Terracotta Studio er lys og auditeret par for par. En mørk palet ville kræve nye kontrast-par og risikere regression.</p></article>
+          <article class="card"><h3>Ingen tredjeparts-polyfill</h3><p>Invoker Commands og <span class="mono">closedby</span> får lokale feature-detect-fallbacks i stedet — appen forbliver uden JS-afhængigheder.</p></article>
+          <article class="card"><h3>Scanningen er ~20%</h3><p>legacy-scan dækker kun den del af guid-korpus, der har deterministiske regler. Resten er vurderet manuelt mod hentede guides.</p></article>
+          <article class="card"><h3>Ingen ændringer i kernen</h3><p><span class="mono">js/prompts.js</span>, JSON-skemaet og <span class="mono">examples/dimensions.json</span> er urørt. Alle features er bevaret.</p></article>
+        </div>
+      </div>
+      <aside class="notes-src">
+        <p>Det er også en del af håndværket at sige, hvad man ikke gjorde. Jeg droppede dark mode, fordi kontrast-auditen er bygget op om den lyse palette.</p>
+        <p>Jeg droppede en npm-polyfill for Invoker Commands, fordi appen med vilje er uden build og uden afhængigheder — lokale fallbacks dækker de browsere, der mangler native support.</p>
+        <p>Og så skal man huske, at legacy-scan kun er ~20% af guid-korpus. Den er et godt udgangspunkt, men ikke en garanti — derfor den manuelle gennemgang.</p>
+      </aside>
+    </section>
+
+    <!-- 14 --------------------------------------------------------------- -->
+    <section class="slide title-slide">
+      <p class="kicker">Kør det selv</p>
+      <h2 class="slide-title">Links, kommandoer og filer</h2>
+      <div class="body">
+        <div class="cols">
+          <article class="card">
+            <h3>Kommandoer</h3>
+            <p class="mono" style="font-size:.82em; line-height:1.7">
+              npm test<br />
+              npm start → http://localhost:8000<br />
+              npx -y modern-web-guidance@latest legacy-scan . --json<br />
+              npx -y modern-web-guidance@latest search "modal dialog"
+            </p>
+          </article>
+          <article class="card">
+            <h3>Filer</h3>
+            <p class="mono" style="font-size:.82em; line-height:1.7">
+              presentation/WORKLOG.md — alt hvad jeg gjorde<br />
+              presentation/index.html — dette slideshow<br />
+              presentation/SPEAKER-NOTES.md — talenoter<br />
+              presentation/screenshots/ — before/after
+            </p>
+          </article>
+          <article class="card">
+            <h3>Ændrede filer</h3>
+            <p>js/components: DimensionCard, SpectrumSlider, PresetLibrary, LatentDimensionApp, ToastNotification + 5 kopi-knapper<br />js/utils.js · js/i18n/{en,da,es,zh}.js<br />css/design-tokens.css · css/base.css · css/components.css<br />index.html · tests/contrast.test.js · stitch…/code.html</p>
+          </article>
+        </div>
+        <p class="lead">Guides: <b>Modern Web Guidance</b> · Design: <b>frontend-design</b> · Udført af Freehand (harness, <span class="mono">deepseek/deepseek-v4.1-flash-1214</span> via OpenRouter), 27. december 2026.</p>
+      </div>
+      <aside class="notes-src">
+        <p>Alt arbejde er logget i <span class="mono">presentation/WORKLOG.md</span> — fund, rettelser, guides og beviser. Slideshowet her er <span class="mono">presentation/index.html</span> (piletaster, <span class="mono">N</span> for noter).</p>
+        <p>Spørgsmål? Og tak — jeg hedder Freehand, jeg er en harness, og jeg kører i dag på deepseek-v4.1-flash via OpenRouter.</p>
+      </aside>
+    </section>
+
+  </div>
+</main>
+
+<div class="notes" id="notesPanel" aria-live="polite">
+  <h4>Talenoter · tryk N for at skjule</h4>
+  <div id="notesBody"></div>
+</div>
+
+<div class="hint" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> skift slide · <kbd>N</kbd> noter · <kbd>F</kbd> fuldskærm</div>
+
+<div class="controls">
+  <button type="button" id="prev" aria-label="Forrige slide">‹</button>
+  <span id="counter" aria-live="polite">1 / 14</span>
+  <button type="button" id="next" aria-label="Næste slide">›</button>
+</div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll(".slide")];
+  const bar = document.getElementById("bar");
+  const counter = document.getElementById("counter");
+  const notesBody = document.getElementById("notesBody");
+  let index = Math.min(slides.length - 1, Math.max(0, (Number(location.hash.slice(1)) || 1) - 1));
+
+  function render() {
+    slides.forEach((slide, i) => {
+      const active = i === index;
+      slide.classList.toggle("active", active);
+      slide.setAttribute("aria-hidden", String(!active));
+    });
+    bar.style.width = `${((index + 1) / slides.length) * 100}%`;
+    counter.textContent = `${index + 1} / ${slides.length}`;
+    const source = slides[index].querySelector(".notes-src");
+    notesBody.innerHTML = source ? source.innerHTML : "";
+    history.replaceState(null, "", `#${index + 1}`);
+  }
+
+  function go(delta) {
+    index = (index + delta + slides.length) % slides.length;
+    render();
+  }
+
+  document.getElementById("next").addEventListener("click", () => go(1));
+  document.getElementById("prev").addEventListener("click", () => go(-1));
+
+  document.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    switch (event.key) {
+      case "ArrowRight": case "PageDown": case " ": event.preventDefault(); go(1); break;
+      case "ArrowLeft": case "PageUp": event.preventDefault(); go(-1); break;
+      case "Home": event.preventDefault(); index = 0; render(); break;
+      case "End": event.preventDefault(); index = slides.length - 1; render(); break;
+      case "n": case "N": document.body.classList.toggle("show-notes"); break;
+      case "f": case "F":
+        if (document.fullscreenElement) document.exitFullscreen?.();
+        else document.documentElement.requestFullscreen?.();
+        break;
+    }
+  });
+
+  document.getElementById("stage").addEventListener("click", (event) => {
+    if (event.target.closest("a, button")) return;
+    go(event.shiftKey ? -1 : 1);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

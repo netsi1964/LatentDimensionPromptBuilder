@@ -71,7 +71,7 @@ export class SpectrumSlider extends HTMLElement {
   render() {
     const dimension = this._dimension;
     if (!dimension) {
-      this.innerHTML = "";
+      this.replaceChildren();
       return;
     }
 

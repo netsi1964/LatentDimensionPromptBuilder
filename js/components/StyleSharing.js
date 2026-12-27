@@ -1,7 +1,7 @@
 import { store } from "../store.js";
 import { t } from "../i18n/i18n.js";
 import { buildShareMessage, currentShareUrl } from "../prompts.js";
-import { copyText, escapeHtml, toast } from "../utils.js";
+import { copyText, escapeHtml, flashCopied, toast } from "../utils.js";
 
 /**
  * Sharing a finished style.
@@ -71,6 +71,7 @@ export class StyleSharing extends HTMLElement {
 
     this.querySelector("[data-copy-share]")?.addEventListener("click", async () => {
       const ok = await copyText(this._shareText());
+      flashCopied(this.querySelector("[data-copy-share]"), ok);
       toast(
         t(ok ? "toast.copiedShare" : "toast.copyFailed"),
         ok ? "success" : "error",

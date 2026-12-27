@@ -76,7 +76,7 @@ export class DimensionCard extends HTMLElement {
   render() {
     const dimension = this.dimension;
     if (!dimension) {
-      this.innerHTML = "";
+      this.replaceChildren();
       return;
     }
 
@@ -159,7 +159,7 @@ export class DimensionCard extends HTMLElement {
   sync() {
     const dimension = this.dimension;
     if (!dimension) {
-      this.innerHTML = "";
+      this.replaceChildren();
       return;
     }
 

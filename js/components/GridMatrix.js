@@ -1,7 +1,7 @@
 import { store } from "../store.js";
 import { t } from "../i18n/i18n.js";
 import { buildGridPrompt, spectrumStops } from "../prompts.js";
-import { copyText, escapeHtml, toast } from "../utils.js";
+import { copyText, escapeHtml, flashCopied, toast } from "../utils.js";
 import "./LdpbSelect.js";
 
 /**
@@ -157,6 +157,7 @@ export class GridMatrix extends HTMLElement {
         yIndex: store.state.gridY,
       });
       const ok = await copyText(text);
+      flashCopied(this.querySelector("[data-copy]"), ok);
       toast(t(ok ? "toast.copiedGrid" : "toast.copyFailed"), ok ? "success" : "error");
     });
   }

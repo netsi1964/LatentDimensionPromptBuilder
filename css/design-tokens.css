@@ -29,6 +29,20 @@
   --text-on-soft: #94a3b8;
   --on-solid: #ffffff;
   --output-dark-text: #e2e8f0;
+  /* Range slider (see `.spectrum-range`). The track uses --border-strong so it
+     keeps 3:1 contrast against the card, as the slider guidance requires. */
+  --slider-track-size: 0.5rem;
+  --slider-thumb-size: 1.05rem;
+  --slider-track-radius: 9999px;
+  --slider-thumb-radius: 9999px;
+  --slider-track-color: var(--border-strong);
+  --slider-fill-color: var(--primary-bright);
+  --slider-thumb-color: var(--surface);
+  --slider-thumb-border: var(--primary);
+  --slider-direction: to right;
+
+  /* Scrollbar thumb on the slate output: 3.7:1 against the slate track. */
+  --scrollbar-dark-thumb: #64748b;
 
   /* Selection */
   --selection-bg: #fed7aa;
@@ -77,8 +91,8 @@
   --focus-ring-on-dark: #fdba74;
 
   /* Typography */
-  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --fs-xs: 0.6875rem;   /* 11px */
@@ -89,6 +103,7 @@
   --fs-xl: 1.5rem;      /* 24px */
   --fs-2xl: 1.875rem;   /* 30px */
   --fs-3xl: 2.25rem;    /* 36px */
+  --fs-hero: clamp(1.7rem, 1.15rem + 2.3vw, 2.6rem);
 
   --lh-tight: 1.2;
   --lh-snug: 1.4;
@@ -118,6 +133,12 @@
   --shadow-3: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
   --shadow-primary: 0 2px 6px rgba(194, 65, 12, 0.24);
 
+  /* Motion (used by entrance and transition rules) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Toast stack slot, set inline on each toast (top-layer positioning) */
+  --toast-slot: 0;
+
   /* Layout */
   --layout-max: 78rem;
   --layout-pad: 1rem;
@@ -136,13 +157,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}

@@ -68,6 +68,7 @@ export default {
     nextNeedsProfile:
       "Indlæs en profil først: indsæt JSON-svaret i trin 1, eller vælg et eksempel.",
     restart: "Start forfra",
+    done: "udført",
     more: "Læs mere",
     subtitle: {
       start: "Beskriv dit materiale, kopiér prompten, og indsæt LLM'ens svar.",
@@ -231,6 +232,7 @@ export default {
     goAdjust: "Gå til Justér",
   },
   toast: {
+    region: "Notifikationer",
     copiedPrompt: "Prompten er kopieret til udklipsholderen.",
     copiedText: "Tekstprompt kopieret.",
     copiedJson: "JSON kopieret.",
@@ -254,6 +256,7 @@ export default {
     copy: "Kopiér",
     download: "Download",
     close: "Luk",
+    dismiss: "Luk notifikation",
     fileName: "stilprofil",
   },
   footer: {

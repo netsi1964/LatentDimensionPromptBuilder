@@ -1,7 +1,7 @@
 import { store } from "../store.js";
 import { t } from "../i18n/i18n.js";
 import { buildJsonPayload, buildTextPrompt } from "../prompts.js";
-import { copyText, downloadText, escapeHtml, slugify, toast } from "../utils.js";
+import { copyText, downloadText, escapeHtml, flashCopied, slugify, toast } from "../utils.js";
 
 const BUILDERS = {
   text: () => buildTextPrompt(store.profile),
@@ -68,6 +68,7 @@ export class PromptOutputPanel extends HTMLElement {
 
     this.querySelector("[data-copy]")?.addEventListener("click", async () => {
       const ok = await copyText(this._text);
+      flashCopied(this.querySelector("[data-copy]"), ok);
       const key = this._view === "json" ? "toast.copiedJson" : "toast.copiedText";
       toast(t(ok ? key : "toast.copyFailed"), ok ? "success" : "error");
     });

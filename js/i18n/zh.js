@@ -64,6 +64,7 @@ export default {
     nextStep: "下一步：{step}",
     nextNeedsProfile: "请先载入配置：在步骤 1 粘贴 JSON 回答，或选择一个示例。",
     restart: "重新开始",
+    done: "已完成",
     more: "了解更多",
     subtitle: {
       start: "描述你的材料，复制提示词，然后粘贴大模型的回答。",
@@ -217,6 +218,7 @@ export default {
     goAdjust: "前往调整",
   },
   toast: {
+    region: "通知",
     copiedPrompt: "提示词已复制到剪贴板。",
     copiedText: "文本提示已复制。",
     copiedJson: "JSON 已复制。",
@@ -239,6 +241,7 @@ export default {
     copy: "复制",
     download: "下载",
     close: "关闭",
+    dismiss: "关闭通知",
     fileName: "风格配置",
   },
   footer: {

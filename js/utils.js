@@ -106,3 +106,29 @@ export function announce(message) {
 }
 
 
+
+const CHECK_ICON =
+  '<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7"/></svg>';
+const CROSS_ICON =
+  '<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+/**
+ * Copy feedback on the button itself (copy-button guidance): swap the icon for
+ * a check or cross, mark the button with data-copied, restore after 1.6 s.
+ * Repeat clicks restart the timer instead of stacking it, and the button is
+ * never disabled — copying is idempotent and disabling would drop focus.
+ */
+export function flashCopied(button, ok = true) {
+  if (!button) return;
+  const icon = button.querySelector(".btn__icon");
+  if (icon && !button._copyIconHtml) button._copyIconHtml = icon.outerHTML;
+  window.clearTimeout(button._copiedTimer);
+  button.dataset.copied = ok ? "true" : "false";
+  const current = button.querySelector(".btn__icon");
+  if (current) current.outerHTML = ok ? CHECK_ICON : CROSS_ICON;
+  button._copiedTimer = window.setTimeout(() => {
+    delete button.dataset.copied;
+    const node = button.querySelector(".btn__icon");
+    if (node && button._copyIconHtml) node.outerHTML = button._copyIconHtml;
+  }, 1600);
+}

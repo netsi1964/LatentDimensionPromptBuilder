@@ -68,6 +68,7 @@ export default {
     nextNeedsProfile:
       "Carga un perfil primero: pega la respuesta JSON en el paso 1 o elige un ejemplo.",
     restart: "Empezar de nuevo",
+    done: "hecho",
     more: "Leer más",
     subtitle: {
       start:
@@ -234,6 +235,7 @@ export default {
     goAdjust: "Ir a Ajustar",
   },
   toast: {
+    region: "Notificaciones",
     copiedPrompt: "Prompt copiado al portapapeles.",
     copiedText: "Prompt de texto copiado.",
     copiedJson: "JSON copiado.",
@@ -257,6 +259,7 @@ export default {
     copy: "Copiar",
     download: "Descargar",
     close: "Cerrar",
+    dismiss: "Descartar notificación",
     fileName: "perfil-de-estilo",
   },
   footer: {

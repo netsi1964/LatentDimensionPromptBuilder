@@ -37,7 +37,7 @@ export class PresetLibrary extends HTMLElement {
           <p class="view-subtitle">${escapeHtml(t("presets.subtitle"))}</p>
         </div>
         <div class="view-actions">
-          <button type="button" class="btn" data-prepare>${escapeHtml(t("presets.prepare"))}</button>
+          <button type="button" class="btn" data-prepare commandfor="preset-prepare-dialog" command="show-modal">${escapeHtml(t("presets.prepare"))}</button>
         </div>
       </div>
 
@@ -47,13 +47,13 @@ export class PresetLibrary extends HTMLElement {
           : `<div class="preset-grid">${presets.map((preset) => this._card(preset)).join("")}</div>`
       }
 
-      <dialog class="modal" data-dialog aria-labelledby="prepare-title">
+      <dialog class="modal" data-dialog id="preset-prepare-dialog" closedby="any" aria-labelledby="prepare-title">
         <div class="modal__head">
           <div>
             <h2 class="modal__title" id="prepare-title">${escapeHtml(t("presets.prepareTitle"))}</h2>
             <p class="field__hint">${escapeHtml(t("presets.prepareHint"))}</p>
           </div>
-          <button type="button" class="btn btn--icon" data-close aria-label="${escapeHtml(t("common.close"))}">✕</button>
+          <button type="button" class="btn btn--icon" data-close commandfor="preset-prepare-dialog" command="close" aria-label="${escapeHtml(t("common.close"))}">✕</button>
         </div>
         <div class="modal__body">
           <div class="modal__grid">
@@ -84,7 +84,7 @@ export class PresetLibrary extends HTMLElement {
           <p class="error-text" data-error role="alert"></p>
         </div>
         <div class="modal__actions">
-          <button type="button" class="btn" data-cancel>${escapeHtml(t("presets.cancel"))}</button>
+          <button type="button" class="btn" data-cancel commandfor="preset-prepare-dialog" command="close">${escapeHtml(t("presets.cancel"))}</button>
           <button type="button" class="btn btn--primary" data-generate>${escapeHtml(t("presets.generate"))}</button>
         </div>
       </dialog>
@@ -169,7 +169,10 @@ export class PresetLibrary extends HTMLElement {
       error.textContent = t(key);
     };
 
-    const open = () => {
+    // Seed the form every time the dialog opens. With the declarative invoker
+    // (`command="show-modal"`) there is no click handler to do it in, and the
+    // `command` event does not bubble — so it is heard on the dialog target.
+    const seed = () => {
       const stamp = Date.now();
       this.querySelector("#preset-id").value = `custom-example-${stamp}`;
       this.querySelector("#preset-title").value = "My Custom Style";
@@ -180,15 +183,44 @@ export class PresetLibrary extends HTMLElement {
         store.state.selectedIndex,
       );
       error.textContent = "";
-      dialog.showModal();
-      this.querySelector("#preset-id").focus();
     };
 
-    const close = () => dialog.close();
+    dialog.addEventListener("command", (event) => {
+      if (event.command === "show-modal") seed();
+    });
 
-    this.querySelector("[data-prepare]")?.addEventListener("click", open);
-    this.querySelector("[data-close]")?.addEventListener("click", close);
-    this.querySelector("[data-cancel]")?.addEventListener("click", close);
+    dialog.addEventListener("toggle", (event) => {
+      if (event.newState !== "open" || !("commandForElement" in HTMLButtonElement.prototype)) return;
+      this.querySelector("#preset-id")?.focus();
+    });
+
+    // Fallbacks, only where the native feature is missing, so a click never
+    // opens or closes twice.
+    if (!("commandForElement" in HTMLButtonElement.prototype)) {
+      const open = () => {
+        seed();
+        dialog.showModal();
+        this.querySelector("#preset-id").focus();
+      };
+      const close = () => dialog.close();
+      this.querySelector("[data-prepare]")?.addEventListener("click", open);
+      this.querySelector("[data-close]")?.addEventListener("click", close);
+      this.querySelector("[data-cancel]")?.addEventListener("click", close);
+    }
+
+    // Light dismiss (click on the backdrop) where `closedby` is unsupported.
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      dialog.addEventListener("click", (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) dialog.close();
+      });
+    }
 
     this.querySelector("[data-generate]")?.addEventListener("click", async () => {
       if (store.dimensions.length === 0) {
